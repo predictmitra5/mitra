@@ -162,6 +162,13 @@
       "when": 1792645857689,
       "tag": "0022_founder_details_and_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796168880948,
+      "tag": "0023_play_money",
+      "breakpoints": true
     }
   ]
 }

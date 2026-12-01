@@ -580,7 +580,8 @@ export function reconcile(state: State) {
   }
   return true;
 }
-export function quotes(state: State, marketId: string, now = Date.now()) {
+/** `house` accounts (the play-money market maker, 2026-12-01) are not counted as traders. */
+export function quotes(state: State, marketId: string, now = Date.now(), house: readonly string[] = []) {
   const market = state.markets[marketId];
   const orders = state.orders.filter(
     (o) =>
@@ -617,6 +618,6 @@ export function quotes(state: State, marketId: string, now = Date.now()) {
         : 100 - last.price
       : null,
     volumeContracts: fills.reduce((n, f) => n + f.quantity, 0),
-    traders: new Set(fills.flatMap((f) => [f.makerUserId, f.takerUserId])).size,
+    traders: new Set(fills.flatMap((f) => [f.makerUserId, f.takerUserId]).filter((u) => !house.includes(u))).size,
   };
 }

@@ -1117,3 +1117,123 @@ export const startupInvites = pgTable("startup_invites", {
   index("startup_invites_startup_idx").on(table.startupId, table.createdAt),
   index("startup_invites_claimed_idx").on(table.claimedBy),
 ]);
+
+/*
+ * Play money (DECISIONS.md 2026-12-01). Separate from the closed USD exchange
+ * above: play dollars in integer cents, no cash value. Matching reuses the
+ * exchange engine one market at a time; these rows are its durable state.
+ * User ids carry no foreign key because the Mitra market maker is a house
+ * account without a profile.
+ */
+export const playAccounts = pgTable("play_accounts", {
+  userId: uuid("user_id").primaryKey(),
+  available: bigint("available", { mode: "number" }).notNull().default(0),
+  reserved: bigint("reserved", { mode: "number" }).notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [check("play_accounts_nonnegative", sql`${t.available} >= 0 AND ${t.reserved} >= 0`)]);
+
+/** Every change to a play balance, append-only. kind: signup_grant, referral_bonus, referral_welcome, house_issuance, or an engine journal kind. */
+export const playLedger = pgTable("play_ledger", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  kind: text("kind").notNull(),
+  availableDelta: bigint("available_delta", { mode: "number" }).notNull(),
+  reservedDelta: bigint("reserved_delta", { mode: "number" }).notNull(),
+  marketId: uuid("market_id"),
+  ref: text("ref").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+}, (t) => [index("play_ledger_user_idx").on(t.userId, t.at), index("play_ledger_kind_idx").on(t.kind, t.at)]);
+
+/** One row per real market that has play activity; locked to serialize its matching. */
+export const playMarkets = pgTable("play_markets", {
+  marketId: uuid("market_id").primaryKey().references(() => markets.id),
+  escrow: bigint("escrow", { mode: "number" }).notNull().default(0),
+  sequence: bigint("sequence", { mode: "number" }).notNull().default(0),
+  status: text("status").notNull().default("open"),
+  outcome: text("outcome"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const playOrders = pgTable("play_orders", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  marketId: uuid("market_id").notNull().references(() => markets.id),
+  outcome: text("outcome").notNull(),
+  direction: text("direction").notNull(),
+  price: integer("price").notNull(),
+  quantity: integer("quantity").notNull(),
+  remaining: integer("remaining").notNull(),
+  sequence: bigint("sequence", { mode: "number" }).notNull(),
+  status: text("status").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, (t) => [index("play_orders_market_idx").on(t.marketId, t.status), index("play_orders_user_idx").on(t.userId, t.status)]);
+
+export const playHoldings = pgTable("play_holdings", {
+  userId: uuid("user_id").notNull(),
+  marketId: uuid("market_id").notNull().references(() => markets.id),
+  outcome: text("outcome").notNull(),
+  available: integer("available").notNull().default(0),
+  reserved: integer("reserved").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.userId, t.marketId, t.outcome] }), index("play_holdings_market_idx").on(t.marketId)]);
+
+export const playFills = pgTable("play_fills", {
+  id: text("id").primaryKey(),
+  marketId: uuid("market_id").notNull().references(() => markets.id),
+  makerOrderId: uuid("maker_order_id").notNull(),
+  takerOrderId: uuid("taker_order_id").notNull(),
+  makerUserId: uuid("maker_user_id").notNull(),
+  takerUserId: uuid("taker_user_id").notNull(),
+  outcome: text("outcome").notNull(),
+  price: integer("price").notNull(),
+  quantity: integer("quantity").notNull(),
+  kind: text("kind").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+}, (t) => [index("play_fills_market_idx").on(t.marketId, t.at), index("play_fills_at_idx").on(t.at)]);
+
+/** Contracts gained or given up, per member, so holdings at any past moment can be rebuilt for the monthly close. */
+export const playContractChanges = pgTable("play_contract_changes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  marketId: uuid("market_id").notNull(),
+  outcome: text("outcome").notNull(),
+  delta: integer("delta").notNull(),
+  /** The member's order that filled; null for settlement. */
+  orderId: uuid("order_id"),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+}, (t) => [index("play_contract_changes_user_idx").on(t.userId, t.at), index("play_contract_changes_at_idx").on(t.at)]);
+
+/** The Mitra market maker's price after each change, for valuing positions. */
+export const playPricePoints = pgTable("play_price_points", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  marketId: uuid("market_id").notNull(),
+  yesCents: integer("yes_cents").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+}, (t) => [index("play_price_points_market_idx").on(t.marketId, t.at)]);
+
+export const playReferrals = pgTable("play_referrals", {
+  refereeId: uuid("referee_id").primaryKey(),
+  referrerId: uuid("referrer_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  qualifiedAt: timestamp("qualified_at", { withTimezone: true }),
+  /** Set when the referrer's bonus was paid; null when it went unpaid (monthly cap) or not yet qualified. */
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  unpaidReason: text("unpaid_reason"),
+}, (t) => [index("play_referrals_referrer_idx").on(t.referrerId, t.paidAt)]);
+
+/** A closed month: its totals, whether the prize was on, and the final ranking. */
+export const playMonths = pgTable("play_months", {
+  month: text("month").primaryKey(),
+  activeTraders: integer("active_traders").notNull(),
+  volumeCents: bigint("volume_cents", { mode: "number" }).notNull(),
+  prizeOn: boolean("prize_on").notNull(),
+  winnerUserId: uuid("winner_user_id"),
+  results: jsonb("results").$type<{ userId: string; profitCents: number; orders: number; markets: number }[]>().notNull(),
+  closedAt: timestamp("closed_at", { withTimezone: true }).notNull(),
+});
+
+/** Each member's account value at the end of a closed month; the next month's starting value. */
+export const playMonthValues = pgTable("play_month_values", {
+  userId: uuid("user_id").notNull(),
+  month: text("month").notNull(),
+  valueCents: bigint("value_cents", { mode: "number" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.month] })]);

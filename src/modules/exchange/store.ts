@@ -172,6 +172,25 @@ export async function syncTerms<Q extends PgQueryResultHKT>(
   state: State,
   marketId: string,
 ): Promise<Terms> {
+  const terms = await buildTerms(db, marketId);
+  const previous = state.markets[marketId];
+  if (previous) {
+    if (terms.cutoff > previous.cutoff)
+      throw new Error("Published trading cutoffs cannot be extended.");
+    for (const k of ["source", "yes", "no", "resultsDeadline"] as const)
+      if (previous[k] !== terms[k])
+        throw new Error(
+          "Published market terms changed; owner review required.",
+        );
+  }
+  state.markets[marketId] = terms;
+  return terms;
+}
+/** A published startup market's terms and the accounts barred from trading it. Also used by play money (2026-12-01). */
+export async function buildTerms<Q extends PgQueryResultHKT>(
+  db: Database<Q>,
+  marketId: string,
+): Promise<Terms> {
   const [row] = await db
     .select({ market: markets, source: resolutionSources.url })
     .from(markets)
@@ -227,17 +246,6 @@ export async function syncTerms<Q extends PgQueryResultHKT>(
               : "closed",
       insiders,
     };
-  const previous = state.markets[marketId];
-  if (previous) {
-    if (terms.cutoff > previous.cutoff)
-      throw new Error("Published trading cutoffs cannot be extended.");
-    for (const k of ["source", "yes", "no", "resultsDeadline"] as const)
-      if (previous[k] !== terms[k])
-        throw new Error(
-          "Published market terms changed; owner review required.",
-        );
-  }
-  state.markets[marketId] = terms;
   return terms;
 }
 export async function settleMarket<Q extends PgQueryResultHKT>(
