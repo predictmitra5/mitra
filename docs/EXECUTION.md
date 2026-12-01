@@ -1,6 +1,6 @@
 # Execution record
 
-Last updated: 2026-11-17
+Last updated: 2026-12-01
 
 ## Read this first
 
@@ -23,6 +23,8 @@ Set by the owner on 2026-09-16: "make sure ur always updarting that doc before u
 Only one agent should work in this folder at a time. Before starting, check that In progress is empty and `git status` is clean; if not, find out whether another session is still running before touching anything.
 
 ## In progress
+
+**Claude Code, 2026-12-01: play money, the Mitra market maker, referrals and the monthly prize** (DECISIONS.md 2026-12-01). Branch `play-money` from `origin/main` 36d7877 in `.claude/worktrees/play-money`, so the website work on `site-redesign` stays untouched. Plan: (1) migration 0023 with `play_` tables (accounts, ledger, orders, holdings and their changes, fills, market-maker state, price points, referrals, months and month results), RLS on and browser access revoked like 0019; (2) `src/modules/play`: per-market order matching through the existing exchange engine on a slice of state, the $10,000 grant, the $1,000 per-market cap, the market maker's quoting, settlement and voids alongside the closed USD exchange, referrals, and the month's leaderboard, unlock and close; (3) the market page's trade panel, quotes and order book for real markets on play money, the portfolio, a leaderboard page, a draft rules page and the referral link; (4) tests, type check and lint. Nothing is pushed or migrated live without the owner's go-ahead.
 
 **Claude Code, 2026-11-07: the opening's lotus lights up from its base** (DECISIONS.md 2026-11-07, with its same-day follow-up). The owner dropped the bloom from a bud before seeing it; `site/src/components/lotus-bloom.ts` is gone. Built, not pushed, waiting for the owner's look: `lotus-art.tsx` keeps the outline once in `<defs>` and draws its fill and lines with `<use>`, plus a brighter copy for the light's edge (hidden unless the opening shows it); `motion-root.tsx` marks the lotus `data-lighting` and grows `--light` over 2.6 s, and `globals.css` turns that into CSS masks (a radial gradient centred on the flower's base for the lotus, a ring at its soft edge for the bright copy) while the outline sits on its own layer; at the end both are removed, so the finished page is the plain outline as before. Changed on the way: SVG masks on the outline came first, but they redrew all 154 shapes every frame (about 100 frames a second on the owner's 240 Hz screen, against about 167 for the live draw-in); with CSS masks over a layer the opening runs at about 228 with 36 to 49 dropped frames in 3.5 s (live: about 254). Type check and lint pass; frames checked at desktop and phone sizes. Left: DESIGN.md section 18 and the owner's go-ahead.
 
