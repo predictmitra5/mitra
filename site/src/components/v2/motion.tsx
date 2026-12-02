@@ -7,11 +7,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /*
- * Page-wide motion for the Apple-style example: copy rises and fades in once
- * as it arrives ([data-v-reveal]); statements light up word by word with the
- * scroll ([data-v-words]); pictures grow into place ([data-v-zoom]). Plain
- * browser scrolling, as on apple.com. With reduced motion nothing moves and
- * everything is shown.
+ * Page-wide motion for the example. Headings, lines and cards rise a little
+ * and fade in once as they arrive ([data-v-reveal]; the curve and timing are
+ * in v2.css). A founder's video card "plays" with the scroll
+ * ([data-v-play]): its photo pushes in slowly and its progress bar fills,
+ * following the scroll rather than a timer. Plain browser scrolling. With
+ * reduced motion everything is simply shown.
  */
 
 export function V2Motion() {
@@ -20,36 +21,15 @@ export function V2Motion() {
 
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-v-reveal]").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.2,
-            ease: "power3.out",
-            delay: Number(el.dataset.vDelay ?? 0),
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          },
-        );
+        ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => el.classList.add("is-in") });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-v-words]").forEach((el) => {
-        const words = el.querySelectorAll(".v2-w");
-        gsap.to(words, {
-          color: "#f5f5f7",
-          ease: "none",
-          stagger: 0.12,
-          scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 42%", scrub: 0.6 },
-        });
-      });
-
-      gsap.utils.toArray<HTMLElement>("[data-v-zoom]").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { scale: 0.86, opacity: 0.35 },
-          { scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.6 } },
-        );
+      gsap.utils.toArray<HTMLElement>("[data-v-play]").forEach((el) => {
+        const trigger = { trigger: el, start: "top 80%", end: "bottom 20%", scrub: 0.4 };
+        const zoom = el.querySelector(".mc-zoom");
+        const fill = el.querySelector(".mc-bar i");
+        if (zoom) gsap.fromTo(zoom, { scale: 1 }, { scale: 1.04, ease: "none", scrollTrigger: trigger });
+        if (fill) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: trigger });
       });
     });
 
@@ -57,19 +37,4 @@ export function V2Motion() {
   }, []);
 
   return null;
-}
-
-/** A statement split into words so it can light up one word at a time. */
-export function Words({ text }: { text: string }) {
-  const words = text.split(" ");
-  return (
-    <>
-      {words.map((word, i) => (
-        <span key={i} className="v2-w">
-          {word}
-          {i < words.length - 1 ? " " : ""}
-        </span>
-      ))}
-    </>
-  );
 }
