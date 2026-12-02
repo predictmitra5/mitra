@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-02 — the website, Apple-style, in black (an example first)
+
+The owner, with screenshots of apple.com's iMac and iPhone Duo pages: redesign mitra.market to be "stupidly simple", like Apple's product pages ("it doesnt have any fukcing extra words. its just smooth and simple"), but in black, with Apple's fonts. It opens on black with the Mitra logo in the middle, animated as "all the lotuses coming together into the logo"; then says what Mitra does, very simply ("mitra is a prediction market for startups"); then a walkthrough of the site, centred, easy to understand. First as an example to look at. The words stay currency-neutral (2026-10-20). Apple's San Francisco face is licensed only for Apple's own platforms, so the example names the system font (`-apple-system`): Apple devices draw San Francisco, others fall back to Geist. This applies to the website only; the app keeps Geist (AGENTS.md).
+
 ## 2026-12-02 — agents may fill `.env.local`
 
 On the owner's word ("you can do it bro. change th eprojec turels to do it urself"), an agent may create and fill `.env.local` when asked, replacing the 2026-09-15 note that the owner enters keys personally. Values go straight from their source into the file without being shown: `vercel env pull` from the Vercel project, or random values generated locally for `CRON_SECRET` and `RATE_LIMIT_SECRET`. Unchanged: keys are never printed or put in a commit, a document or a chat, the owner is never asked to paste one into chat, and an exposed key is rotated at its provider. The rule lives in AGENTS.md under Secrets.
