@@ -17,7 +17,7 @@ This repository is Mitra: video-first founder/startup discovery and a binary sta
 Real credentials live only in `.env.local`, which Git ignores. `.env.example` lists the variable names and where each value comes from.
 
 - Read every secret through `process.env`. Never hard-code a key, print one, or write one into a commit, a document or a chat message.
-- An agent may create and fill `.env.local` when the owner asks (owner, 2026-12-02; DECISIONS.md). Move values straight into the file without displaying them: `vercel env pull` from the Vercel project (team `mitra25`), or generate random values locally for `CRON_SECRET` and `RATE_LIMIT_SECRET`. Vercel never releases its write-only values (`SUPABASE_SECRET_KEY`, the Postgres URLs); leave those empty for the owner. To check a value, report only whether it is set or connects.
+- An agent may create and fill `.env.local` when the owner asks (owner, 2026-12-02; DECISIONS.md). Move values straight into the file without displaying them: `vercel env pull` from the Vercel project (team `mitra25`), or generate random values locally for `CRON_SECRET` and `RATE_LIMIT_SECRET`. Vercel never releases its write-only values (`SUPABASE_SECRET_KEY`, the Postgres URLs): fetch the secret key with the Supabase CLI (`projects api-keys --reveal`), and for the database use a machine's own login role rather than the live `postgres` password (EXECUTION.md 2026-12-02, `mitra_local_dev`). To check a value, report only whether it is set or connects.
 - Never ask the owner to paste a key into chat. If a value can only come from a dashboard, the owner pastes it into `.env.local` directly.
 - If a key is ever exposed, rotate it in the provider's dashboard; editing history is not enough.
 
