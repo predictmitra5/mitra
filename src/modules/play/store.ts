@@ -583,23 +583,19 @@ const statusOf = (m: typeof markets.$inferSelect): Terms["status"] =>
 
 /**
  * Open orders and fills for these markets, shaped like the exchange's state so
- * the existing quote, chart and volume code reads it unchanged. Real open
- * markets the market maker has not quoted yet get their first quotes here.
+ * the existing quote, chart and volume code reads it unchanged. Read-only: the
+ * market maker quotes when the owner opens or changes a market, and daily.
  */
 export async function readPlayMarkets(db: Database, ids: readonly string[]): Promise<State> {
   const state = emptyState();
   const wanted = ids.filter(isUuid);
   if (!wanted.length) return state;
-  const rows = await db
-    .select({ market: markets, quoted: playMarkets.marketId })
-    .from(markets)
-    .leftJoin(playMarkets, eq(playMarkets.marketId, markets.id))
-    .where(inArray(markets.id, wanted));
-  const fresh = rows
-    .filter((r) => !r.quoted && r.market.status === "open" && !r.market.pausedAt && !r.market.isSample && r.market.listed && r.market.approvedAt && r.market.startupId)
-    .map((r) => r.market.id);
-  if (fresh.length) await ensureQuoted(db, fresh);
-  for (const { market: m } of rows)
+  const [rows, orders, fills] = await Promise.all([
+    db.select().from(markets).where(inArray(markets.id, wanted)),
+    db.select().from(playOrders).where(and(inArray(playOrders.marketId, wanted), eq(playOrders.status, "open"))),
+    db.select().from(playFills).where(inArray(playFills.marketId, wanted)).orderBy(playFills.at, playFills.id),
+  ]);
+  for (const m of rows)
     state.markets[m.id] = {
       id: m.id,
       cutoff: (m.tradingClosedAt ?? m.deadlineAt).getTime(),
@@ -610,10 +606,6 @@ export async function readPlayMarkets(db: Database, ids: readonly string[]): Pro
       status: statusOf(m),
       insiders: [],
     };
-  const [orders, fills] = await Promise.all([
-    db.select().from(playOrders).where(and(inArray(playOrders.marketId, wanted), eq(playOrders.status, "open"))),
-    db.select().from(playFills).where(inArray(playFills.marketId, wanted)).orderBy(playFills.at, playFills.id),
-  ]);
   state.orders = orders.map(toOrder);
   state.fills = fills.map(toFill);
   return state;
@@ -675,4 +667,22 @@ export async function quotableMarketIds(db: Database) {
     .from(markets)
     .where(and(eq(markets.status, "open"), eq(markets.isSample, false), eq(markets.listed, true), isNotNull(markets.approvedAt), isNotNull(markets.startupId)));
   return rows.map((r) => r.id);
+}
+
+/** A member's referral numbers for their account page. */
+export async function readReferrals(db: Database, userId: string, now: Date = new Date()) {
+  const rows = await db.select().from(playReferrals).where(eq(playReferrals.referrerId, userId));
+  const start = monthStart(monthOf(now)).getTime();
+  return {
+    invited: rows.length,
+    paidThisMonth: rows.filter((r) => r.paidAt && r.paidAt.getTime() >= start).length,
+  };
+}
+
+/** A new member's play account and, if they came by a referral link, who invited them. */
+export async function openPlayAccount(db: Database, userId: string, referrerHandle: string | undefined, now: Date = new Date()) {
+  await db.transaction(async (raw) => {
+    await ensureAccount(raw as unknown as Database, userId, now);
+  });
+  await recordReferral(db, userId, referrerHandle, now);
 }

@@ -2,7 +2,8 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-o
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 import { PINNED_FEATURED_MARKET_ID } from "@/config/featured";
-import { readExchange } from "@/modules/exchange/store";
+import { readPlayMarkets } from "@/modules/play/store";
+import { HOUSE_ID } from "@/modules/play/config";
 import { quotes } from "@/modules/exchange/engine";
 import { isUuid } from "@/modules/market/input";
 import { demoHistory, demoQuote, demoSpark, demoVolumeBuckets, type DemoMarketInput } from "@/modules/startups/demo/simulated";
@@ -376,13 +377,13 @@ async function readPastCards<Q extends PgQueryResultHKT>(
 /** Volume, traders, the 24-hour change, the chart and the primary founder, for a set of cards. */
 async function fillInformation<Q extends PgQueryResultHKT>(database: Database<Q>, cards: FeedCard[], now: Date) {
  if (!cards.length) return;
- const [state,people]=await Promise.all([readExchange(database),readPrimaryFounders(database,[...new Set(cards.map(c=>c.startupId))])]);
+ const [state,people]=await Promise.all([readPlayMarkets(database,cards.filter(c=>!c.isSample).map(c=>c.id)),readPrimaryFounders(database,[...new Set(cards.map(c=>c.startupId))])]);
  for(const card of cards){
  // Demo markets show simulated trading (DECISIONS.md 2026-11-15); real ones only actual executions.
  if(card.isSample){const d=demoQuote(demoInput(card),now);card.yesPrice=d.lastYesCents/100;card.hasPrice=true;card.yesAskCents=d.yesAskCents;card.noAskCents=d.noAskCents;
  card.volumeMicro=d.volumeContracts*1_000_000;card.traders=d.traders;card.change24hBp=d.change24hBp;card.spark=demoSpark(demoInput(card),now,SPARK_POINTS);
  const founder=people.get(card.startupId);if(founder)Object.assign(card,founder);continue;}
- const q=quotes(state,card.id,now.getTime()),fills=state.fills.filter(f=>f.marketId===card.id),then=[...fills].reverse().find(f=>f.at<=now.getTime()-86_400_000);
+ const q=quotes(state,card.id,now.getTime(),[HOUSE_ID]),fills=state.fills.filter(f=>f.marketId===card.id),then=[...fills].reverse().find(f=>f.at<=now.getTime()-86_400_000);
  card.yesPrice=q.lastYes===null?0.5:q.lastYes/100;card.hasPrice=q.lastYes!==null;card.yesAskCents=q.yes?.price??null;card.noAskCents=q.no?.price??null;
  card.volumeMicro=q.volumeContracts*1_000_000;card.traders=q.traders;card.change24hBp=then&&q.lastYes!==null?q.lastYes*100-(then.outcome==='yes'?then.price:100-then.price)*100:0;
  card.spark=thinSeries(fills.map(f=>({at:new Date(f.at),yesBp:(f.outcome==='yes'?f.price:100-f.price)*100})),SPARK_POINTS);
@@ -436,7 +437,7 @@ export const MAX_QUOTES = MAX_CARDS;
 export async function readQuotes<Q extends PgQueryResultHKT>(database:Database<Q>,ids:readonly string[],now:Date=new Date()):Promise<Quote[]>{return (await readCards(database,ids,now)).map(c=>({id:c.id,yesBp:Math.round(c.yesPrice*10000),hasPrice:c.hasPrice??false,yesAskCents:c.yesAskCents??null,noAskCents:c.noAskCents??null,change24hBp:c.change24hBp,volumeMicro:c.volumeMicro,tradingOpen:c.tradingOpen}));}
 
 /** Full recorded price history for a few markets, oldest first. */
-export async function readSeries<Q extends PgQueryResultHKT>(database:Database<Q>,ids:readonly string[]):Promise<Map<string,PricePoint[]>>{const out=new Map<string,PricePoint[]>();const state=await readExchange(database);for(const fill of state.fills){if(!ids.includes(fill.marketId))continue;const list=out.get(fill.marketId)??[];list.push({at:new Date(fill.at),yesBp:(fill.outcome==='yes'?fill.price:100-fill.price)*100});out.set(fill.marketId,list);}return out;}
+export async function readSeries<Q extends PgQueryResultHKT>(database:Database<Q>,ids:readonly string[]):Promise<Map<string,PricePoint[]>>{const out=new Map<string,PricePoint[]>();const state=await readPlayMarkets(database,ids);for(const fill of state.fills){if(!ids.includes(fill.marketId))continue;const list=out.get(fill.marketId)??[];list.push({at:new Date(fill.at),yesBp:(fill.outcome==='yes'?fill.price:100-fill.price)*100});out.set(fill.marketId,list);}return out;}
 export async function readPriceSeries<Q extends PgQueryResultHKT>(database:Database<Q>,marketId:string,_current:{at:Date;yesBp:number}):Promise<PricePoint[]>{void _current;return thinSeries((await readSeries(database,[marketId])).get(marketId)??[]);}
 
 /**
@@ -522,4 +523,4 @@ export async function readEventCounts<Q extends PgQueryResultHKT>(
  * Trade Coins traded on a market per day, and per hour for the last two days, for
  * the chart's volume bars (2026-10-19). Sums only: never a single trade's size.
  */
-export async function readVolumeBuckets<Q extends PgQueryResultHKT>(database:Database<Q>,marketId:string,now:Date=new Date()):Promise<{at:Date;micro:number;hourly:boolean}[]>{void now;const fills=(await readExchange(database)).fills.filter(f=>f.marketId===marketId),bins=new Map<number,number>();for(const f of fills){const at=Math.floor(f.at/3600000)*3600000;bins.set(at,(bins.get(at)??0)+f.quantity*1_000_000);}return [...bins].map(([at,micro])=>({at:new Date(at),micro,hourly:true}));}
+export async function readVolumeBuckets<Q extends PgQueryResultHKT>(database:Database<Q>,marketId:string,now:Date=new Date()):Promise<{at:Date;micro:number;hourly:boolean}[]>{void now;const fills=(await readPlayMarkets(database,[marketId])).fills.filter(f=>f.marketId===marketId),bins=new Map<number,number>();for(const f of fills){const at=Math.floor(f.at/3600000)*3600000;bins.set(at,(bins.get(at)??0)+f.quantity*1_000_000);}return [...bins].map(([at,micro])=>({at:new Date(at),micro,hourly:true}));}

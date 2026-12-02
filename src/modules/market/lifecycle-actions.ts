@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
 import { currentIdentity } from "@/modules/auth/server";
+import { ensureQuoted } from "@/modules/play/store";
 import { applyOwnerCommand, LifecycleError, submitObjection, type ObjectionInput, type OwnerCommand } from "./lifecycle";
 
 export type LifecycleResult = { ok: true } | { ok: false; error: string; code: string };
@@ -26,6 +27,8 @@ export async function manageMarket(input: OwnerCommand): Promise<LifecycleResult
     if (!identity) throw new LifecycleError("SIGNED_OUT", "Sign in with your verified email to continue.");
     ({ marketId } = await applyOwnerCommand(getDb(), identity.id, input));
   } catch (error) { return failure(error); }
+  // A resumed market gets the market maker's quotes back (DECISIONS.md 2026-12-01).
+  await ensureQuoted(getDb(), [marketId]);
   refresh(marketId);
   return { ok: true };
 }

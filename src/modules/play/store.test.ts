@@ -12,6 +12,7 @@ import { HOUSE_ID, PLAY } from "./config";
 import { fairCents, makerQuotes } from "./maker";
 import {
   cancelPlayOrder,
+  ensureQuoted,
   placePlayOrder,
   readPlayFunds,
   readPlayMarkets,
@@ -87,8 +88,11 @@ describe("market maker quotes", () => {
 });
 
 describe("play money", () => {
-  it("shows $10,000 before an account opens and quotes a real market on first read", async () => {
+  it("shows $10,000 before an account opens and quotes a real market once it is opened", async () => {
     expect(await readPlayFunds(db, alice)).toEqual({ available: PLAY.startingCents, reserved: 0, opened: false });
+    expect((await readPlayMarkets(db, [m1])).orders).toHaveLength(0);
+    await ensureQuoted(db, [m1, m2, m3]);
+    await ensureQuoted(db, [m1]);
     const state = await readPlayMarkets(db, [m1]);
     const q = quotes(state, m1, Date.now(), [HOUSE_ID]);
     expect(q.yes?.price).toBe(51);

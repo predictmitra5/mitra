@@ -3,6 +3,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 import { isUuid } from "./input";
 import { settleMarket } from "@/modules/exchange/store";
+import { settlePlayMarket } from "@/modules/play/store";
 import { isInactive } from "@/modules/account/standing";
 
 const { profiles, markets, adminActions, contests, venues, resolutionSources, startups } = schema;
@@ -111,7 +112,9 @@ function final(market: Market, now: Date) {
 }
 
 /** Caller holds the market lock; the exchange serializes financial mutations. */
-async function creditPositions<Q extends PgQueryResultHKT>(tx:Database<Q>,market:Market,kind:'settlement'|'cancellation_refund',now:Date){return settleMarket(tx,market.id,kind==='cancellation_refund'?'void':market.ruledOutcome!, 'final:'+market.id,now);}
+async function creditPositions<Q extends PgQueryResultHKT>(tx:Database<Q>,market:Market,kind:'settlement'|'cancellation_refund',now:Date){const outcome=kind==='cancellation_refund'?'void':market.ruledOutcome!;const result=await settleMarket(tx,market.id,outcome,'final:'+market.id,now);
+  // Play money settles beside the closed USD exchange (DECISIONS.md 2026-12-01).
+  await settlePlayMarket(tx as never,market.id,outcome,now);return result;}
 
 async function closeAtDeadline<Q extends PgQueryResultHKT>(tx: Database<Q>, market: Market, now: Date): Promise<Market> {
   if (market.status !== "open" || market.deadlineAt > now) return market;

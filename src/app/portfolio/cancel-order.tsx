@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cancelLimitOrder } from "@/modules/exchange/actions";
+import { cancelOrderAction } from "@/modules/play/actions";
 export function CancelOrder({ id }: { id: string }) {
   const [error, setError] = useState(""),
     [pending, start] = useTransition(),
@@ -13,7 +13,7 @@ export function CancelOrder({ id }: { id: string }) {
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await cancelLimitOrder(id, crypto.randomUUID());
+            const r = await cancelOrderAction(id);
             if (!r.ok) setError(r.error);
             else router.refresh();
           })

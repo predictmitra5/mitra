@@ -111,7 +111,8 @@ describe("page reads run their independent queries side by side", () => {
 
   it("the top bar", async () => {
     const run = await measure(() => readViewer(measured, owner));
-    expect(run.value).toMatchObject({ displayName: "owner", balanceMicro: 0, ownerQueue: 0 });
+    // Play money (2026-12-01): $10,000 shown before the account opens.
+    expect(run.value).toMatchObject({ displayName: "owner", balanceMicro: 10_000_000_000, ownerQueue: 0 });
     expect(run.ms).toBeLessThan(run.serialMs * 0.75);
   });
 });
@@ -145,13 +146,13 @@ describe("the approval checks still come first", () => {
 
 describe("a failed extra stays on its own", () => {
   it("a failed balance shows no balance, not zero, and keeps the name and owner count", async () => {
-    probe.fail = /"exchange_snapshot"/;
+    probe.fail = /"play_accounts"/;
     expect(await readViewer(measured, owner)).toMatchObject({ displayName: "owner", balanceMicro: null, ownerQueue: 0 });
   });
 
   it("a failed owner count hides the badge and keeps the balance", async () => {
     probe.fail = /count\(\*\)/;
-    expect(await readViewer(measured, owner)).toMatchObject({ displayName: "owner", balanceMicro: 0, ownerQueue: null });
+    expect(await readViewer(measured, owner)).toMatchObject({ displayName: "owner", balanceMicro: 10_000_000_000, ownerQueue: null });
   });
 
   it("a failed profile read still fails the top bar, so pages fall back as before", async () => {

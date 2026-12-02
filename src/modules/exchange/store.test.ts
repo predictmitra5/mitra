@@ -131,6 +131,7 @@ it("keeps startup content and reports an honest empty book with zero executed vo
     closesOn: "2027-12-31",
   });
   const [card] = await readCards(db, [market.id], now);
+  // Cards read play money since 2026-12-01; until the market maker quotes, the book is empty.
   expect(card).toMatchObject({
     hasPrice: false,
     yesAskCents: null,

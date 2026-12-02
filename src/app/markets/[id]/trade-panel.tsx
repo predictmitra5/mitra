@@ -1,7 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { usd, type Side } from "@/modules/exchange/format";
+import { placeOrderAction } from "@/modules/play/actions";
+import { refreshQuotes } from "@/app/components/market/live-quotes";
 export type TradeAccess =
   | { kind: "open" }
   | { kind: "signed-out" }
@@ -18,6 +21,9 @@ export function TradePanel({
   yesAskCents = null,
   noAskCents = null,
   balanceMicro,
+  allowanceMicro = null,
+  heldYes = 0,
+  heldNo = 0,
   demo = false,
 }: {
   marketId: string;
@@ -27,6 +33,10 @@ export function TradePanel({
   yesAskCents?: number | null;
   noAskCents?: number | null;
   balanceMicro: number | null;
+  /** Play money still allowed at risk in this market ($1,000 cap, 2026-12-01). */
+  allowanceMicro?: number | null;
+  heldYes?: number;
+  heldNo?: number;
   /** A demo market: its prices are simulated and it takes no orders (2026-11-15). */
   demo?: boolean;
 }) {
@@ -34,7 +44,14 @@ export function TradePanel({
     // Until someone types a limit, it follows the chosen side's best offer.
     [typed, setTyped] = useState<string | null>(null),
     [quantity, setQuantity] = useState("1");
-  const offer = side === "YES" ? yesAskCents : noAskCents;
+  const [pending, start] = useTransition(),
+    [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null),
+    router = useRouter();
+  // Buying takes the side's best offer; selling meets its best bid, the other side's offer from 100¢.
+  const otherAsk = side === "YES" ? noAskCents : yesAskCents;
+  const offer =
+    direction === "buy" ? (side === "YES" ? yesAskCents : noAskCents) : otherAsk === null ? null : 100 - otherAsk;
+  const held = side === "YES" ? heldYes : heldNo;
   const limit = typed ?? (offer === null ? "" : String(offer));
   const valid =
     /^\d+$/.test(limit) &&
@@ -52,7 +69,10 @@ export function TradePanel({
             key={d}
             type="button"
             className={direction === d ? "is-active" : ""}
-            onClick={() => setDirection(d)}
+            onClick={() => {
+              setDirection(d);
+              setTyped(null);
+            }}
             aria-pressed={direction === d}
           >
             {d === "buy" ? "Buy" : "Sell"}
@@ -82,8 +102,10 @@ export function TradePanel({
         {demo
           ? "Demo market: these prices are simulated to show how trading looks. It can’t take orders."
           : offer === null
-            ? `Nobody is offering ${side === "YES" ? "Yes" : "No"} right now. You can still set a limit price below.`
-            : `Best ${side === "YES" ? "Yes" : "No"} offer: ${offer}¢. How much fills depends on the contracts offered.`}
+            ? `Nobody is ${direction === "buy" ? "offering" : "bidding for"} ${side === "YES" ? "Yes" : "No"} right now. You can still set a limit price below.`
+            : direction === "buy"
+              ? `Best ${side === "YES" ? "Yes" : "No"} offer: ${offer}¢. Anything that doesn’t fill rests in the order book until you cancel it.`
+              : `Best ${side === "YES" ? "Yes" : "No"} bid: ${offer}¢. You hold ${held.toLocaleString("en-US")} ${side === "YES" ? "Yes" : "No"}.`}
       </p>
       <div className="field">
         <label htmlFor={`limit-${marketId}`}>Limit price (¢)</label>
@@ -114,7 +136,7 @@ export function TradePanel({
       </div>
       <dl className="trade-summary trade-lines">
         <div>
-          <dt>Available funds</dt>
+          <dt>Available play money</dt>
           <dd>{balanceMicro === null ? "—" : usd(balanceMicro / 10_000)}</dd>
         </div>
         <div>
@@ -125,6 +147,12 @@ export function TradePanel({
           <dt>Winning contract pays</dt>
           <dd>$1.00</dd>
         </div>
+        {direction === "buy" && allowanceMicro !== null && !demo && (
+          <div>
+            <dt>Left to risk here</dt>
+            <dd>{usd(allowanceMicro / 10_000)}</dd>
+          </div>
+        )}
       </dl>
       {access.kind === "signed-out" ? (
         <Link
@@ -140,6 +168,51 @@ export function TradePanel({
         >
           Complete your profile
         </Link>
+      ) : access.kind === "open" && !demo ? (
+        <>
+          <button
+            type="button"
+            className="primary-button"
+            disabled={!valid || pending}
+            onClick={() =>
+              start(async () => {
+                setMessage(null);
+                const r = await placeOrderAction({
+                  id: crypto.randomUUID(),
+                  marketId,
+                  outcome: side === "YES" ? "yes" : "no",
+                  direction,
+                  price: Number(limit),
+                  quantity: Number(quantity),
+                });
+                if (!r.ok) return setMessage({ ok: false, text: r.error });
+                const rest = Number(quantity) - r.filled;
+                setMessage({
+                  ok: true,
+                  text:
+                    r.filled === 0
+                      ? "Your order is resting in the order book."
+                      : rest > 0
+                        ? `${r.filled.toLocaleString("en-US")} filled; ${rest.toLocaleString("en-US")} resting in the order book.`
+                        : `Filled: ${r.filled.toLocaleString("en-US")} ${side === "YES" ? "Yes" : "No"}.`,
+                });
+                setTyped(null);
+                refreshQuotes();
+                router.refresh();
+              })
+            }
+          >
+            {pending
+              ? "Placing…"
+              : `${direction === "buy" ? "Buy" : "Sell"} ${side === "YES" ? "Yes" : "No"}${valid ? ` · ${usd(Number(limit) * Number(quantity))}` : ""}`}
+          </button>
+          {message && (
+            <p className={message.ok ? "form-success" : "form-error"} role={message.ok ? "status" : "alert"}>
+              {message.text}
+            </p>
+          )}
+          <p className="field-hint">Play money: no cash value. <Link href="/leaderboard">Monthly leaderboard</Link></p>
+        </>
       ) : (
         <>
           <button type="button" className="primary-button" disabled>
@@ -154,7 +227,7 @@ export function TradePanel({
                   ? (access.reason ?? "Trading is paused.")
                   : demo
                     ? "This is a demo market, so it can’t take orders."
-                    : "Account funding and trading are not available yet."}
+                    : "Trading isn’t available on this market."}
           </p>
         </>
       )}

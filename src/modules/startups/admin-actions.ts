@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ensureQuoted } from "@/modules/play/store";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { currentIdentity } from "@/modules/auth/server";
@@ -83,6 +84,8 @@ export async function saveDraftAction(_: AdminFormState, form: FormData): Promis
     id = row.id;
     if (form.get("intent") === "open") {
       await openMarket(getDb(), identity.id, id);
+      // The Mitra market maker's first quotes (DECISIONS.md 2026-12-01).
+      await ensureQuoted(getDb(), [id]);
       revalidatePath("/markets");
     }
   } catch (error) {
@@ -96,7 +99,7 @@ export async function openDraftAction(_: AdminFormState, form: FormData): Promis
   const identity = await currentIdentity().catch(() => null);
   if (!identity) return { ok: false, message: "Log in as the owner." };
   const id = form.get("id");
-  try { await openMarket(getDb(), identity.id, id); }
+  try { await openMarket(getDb(), identity.id, id); if (typeof id === "string") await ensureQuoted(getDb(), [id]); }
   catch (error) { return { ok: false, message: error instanceof AdminError ? error.message : "That didn't open. Please try again." }; }
   revalidatePath("/markets");
   revalidatePath("/review");

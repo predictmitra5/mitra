@@ -8,7 +8,10 @@ import { deleteAuthIdentity } from "@/modules/auth/admin";
 import { safeReturnTo, type FormState } from "@/modules/auth/policy";
 import { LIMITS, RATE_LIMITED_MESSAGE } from "@/modules/security/rate-limit";
 import { within } from "@/modules/security/request";
+import { cookies } from "next/headers";
 import { AccountError, provisionAccount } from "./provision";
+import { openPlayAccount } from "@/modules/play/store";
+import { PLAY } from "@/modules/play/config";
 import { saveTopics } from "./topics";
 import { WithdrawalError, withdrawAccount } from "./withdrawal";
 import { withdrawalStorage } from "./withdrawal-storage";
@@ -24,6 +27,14 @@ export async function completeProfile(_state: FormState, form: FormData): Promis
     await provisionAccount(getDb(), identity.id, {
       displayName, handle, adultConfirmed: form.get("adultConfirmed") === "on",
     });
+    // $10,000 of play money and any referral (DECISIONS.md 2026-12-01). Never blocks sign-up.
+    try {
+      const jar = await cookies();
+      await openPlayAccount(getDb(), identity.id, jar.get(PLAY.referral.cookie)?.value);
+      jar.delete(PLAY.referral.cookie);
+    } catch {
+      // The account opens on its first trade instead.
+    }
   } catch (error) {
     if (error instanceof AccountError) return { error: error.message };
     return { error: "We couldn’t finish setting up your account. Please try again shortly." };

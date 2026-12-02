@@ -3,7 +3,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 import { isUuid } from "@/modules/market/input";
 import { ownerQueue } from "./owner-queue";
-import { readFunds } from "@/modules/exchange/store";
+import { readPlayFunds } from "@/modules/play/store";
 import { photoUrl } from "./photo-url";
 import { isInactive } from "./standing";
 
@@ -37,7 +37,7 @@ export async function readViewer<Q extends PgQueryResultHKT>(
   // count hides the badge; neither takes the name and photo down with it.
   const [rows, available, queue] = await Promise.all([
     database.select({ profile: profiles }).from(profiles).where(eq(profiles.id, userId)).limit(1),
-    readFunds(database, userId).then((f) => f.available * 10_000, () => null),
+    readPlayFunds(database, userId).then((f) => f.available * 10_000, () => null),
     ownerQueue(database, userId).catch(() => null),
   ]);
   const row = rows[0];

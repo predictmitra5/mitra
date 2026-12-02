@@ -58,7 +58,7 @@ export function PortfolioView({
       </div>
       <section className="points" aria-label="Balances">
         <p className="points-available">
-          <span className="muted">Available USD</span>
+          <span className="muted">Available play money</span>
           <strong>{usd(funds.available)}</strong>
         </p>
         <dl className="points-facts">
@@ -68,14 +68,8 @@ export function PortfolioView({
           </div>
         </dl>
         <p className="muted account-small">
-          Deposits, withdrawals and trading are not available yet.
+          Play money has no cash value and can’t be bought, sold or withdrawn. The top trader each month can win a cash prize once it’s unlocked: see the <Link href="/leaderboard">leaderboard</Link>.
         </p>
-        <button className="btn btn-quiet" disabled>
-          Deposit unavailable
-        </button>{" "}
-        <button className="btn btn-quiet" disabled>
-          Withdrawal unavailable
-        </button>
       </section>
       <section>
         <h2>Open positions</h2>

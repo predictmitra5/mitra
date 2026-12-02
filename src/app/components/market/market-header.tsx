@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Bell, Bookmark, Bot, BriefcaseBusiness, ChartLine, ClipboardCheck, Code, Compass, Cpu, Gamepad2, Gavel, GraduationCap, House, Leaf, Plus,
   ScrollText, Search, Settings, ShoppingBag, Sparkles, SquarePlay, SquarePlus, Stethoscope, UserRound, Users, Wallet, type LucideIcon,
+  Trophy,
 } from "lucide-react";
 import { getDb } from "@/db/client";
 import type { Viewer } from "@/modules/account/viewer";
@@ -30,7 +31,7 @@ import { Toaster } from "../toaster";
  * On a phone the bar keeps the logo, the bell and search, and the main places
  * move to YouTube's bottom bar.
  */
-export type NavKey = "for-you" | "following" | "markets" | "activity" | "portfolio" | "create" | "search";
+export type NavKey = "for-you" | "following" | "markets" | "activity" | "portfolio" | "create" | "search" | "leaderboard";
 
 export async function MarketHeader({ viewer, active, query = "", brandMode = "app", entryAction, guide = false }: {
   viewer: Viewer | null;
@@ -82,7 +83,7 @@ export async function MarketHeader({ viewer, active, query = "", brandMode = "ap
           {viewer ? (
             <>
               {tradeCoins !== null && (
-                <Link className="yt-coins" href="/portfolio" aria-label={`${coinsShort(tradeCoins)} USD available`}>
+                <Link className="yt-coins" href="/portfolio" aria-label={`${coinsShort(tradeCoins)} in play money available`}>
                   <strong>${coinsShort(tradeCoins)}</strong> <span>Available</span>
                 </Link>
               )}
@@ -148,6 +149,7 @@ function Guide({ viewer, active, follows, persistent }: { viewer: Viewer | null;
       <section className="yt-guide-section">
         <GuideLink href="/" icon={House} label="Home" current={active === "for-you"} />
         <GuideLink href="/markets" icon={ChartLine} label="Markets" current={active === "markets"} />
+        <GuideLink href="/leaderboard" icon={Trophy} label="Leaderboard" current={active === "leaderboard"} />
       </section>
       <section className="yt-guide-section">
         <Link className="yt-guide-title" href="/following" prefetch={false} aria-current={active === "following" ? "page" : undefined}>Following <span aria-hidden="true">›</span></Link>

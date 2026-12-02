@@ -4,8 +4,9 @@ import * as schema from "@/db/schema";
 import { isUuid } from "./input";
 import { tradeBlockReason } from "./eligibility";
 import { isInactive } from "@/modules/account/standing";
-import { readExchange } from "@/modules/exchange/store";
-import { quotes, funds } from "@/modules/exchange/engine";
+import { quotes } from "@/modules/exchange/engine";
+import { atRisk, readPlayFunds, readPlayHoldings, readPlayMarkets } from "@/modules/play/store";
+import { HOUSE_ID, PLAY } from "@/modules/play/config";
 import { demoBook, demoQuote } from "@/modules/startups/demo/simulated";
 const {
   markets,
@@ -134,8 +135,9 @@ export async function readPublicMarket<Q extends PgQueryResultHKT>(
       book: demoBook(demo, now) as { outcome: "yes" | "no"; direction: "buy" | "sell"; price: number; quantity: number }[],
     };
   }
-  const state = await readExchange(database),
-    q = quotes(state, id);
+  // Real markets trade play money (DECISIONS.md 2026-12-01).
+  const state = await readPlayMarkets(database, [id]),
+    q = quotes(state, id, Date.now(), [HOUSE_ID]);
   return {
     ...fields,
     liquidity: 0,
@@ -194,11 +196,13 @@ export async function readTrader<Q extends PgQueryResultHKT>(
   // Read-only, so the independent reads run side by side (2026-10-22); the
   // insiders need the market's startup, so they follow. Nothing is returned
   // unless the profile and market checks pass, exactly as before.
-  const [[profile], [market], deciders, state] = await Promise.all([
+  const [[profile], [market], deciders, held, cash, risk] = await Promise.all([
     database.select().from(profiles).where(eq(profiles.id, userId)),
     database.select().from(markets).where(eq(markets.id, marketId)),
     database.select().from(marketOutcomeDeciders).where(eq(marketOutcomeDeciders.marketId, marketId)),
-    readExchange(database),
+    readPlayHoldings(database, userId, marketId),
+    readPlayFunds(database, userId),
+    isUuid(marketId) ? atRisk(database, userId, marketId) : Promise.resolve(0),
   ]);
   if (!profile || isInactive(profile) || !profile.adultConfirmedAt) return null;
   if (!market?.startupId) return null;
@@ -210,16 +214,13 @@ export async function readTrader<Q extends PgQueryResultHKT>(
     ],
     insiderUserIds: await insidersFor(database, market),
   });
-  const held = state.holdings.filter(
-      (p) => p.userId === userId && p.marketId === marketId,
-    ),
-    amount = (side: "yes" | "no") =>
+  const amount = (side: "yes" | "no") =>
       held
         .filter((p) => p.outcome === side)
         .reduce((n, p) => n + p.available + p.reserved, 0) * 1_000_000;
   return {
-    balanceMicro: funds(state, userId).available * 10_000,
-    allowanceMicro: 0,
+    balanceMicro: cash.available * 10_000,
+    allowanceMicro: Math.max(0, PLAY.perMarketLimitCents - risk) * 10_000,
     position: {
       yesSharesMicro: amount("yes"),
       noSharesMicro: amount("no"),

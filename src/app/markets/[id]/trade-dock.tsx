@@ -26,7 +26,7 @@ function watchPhone(onChange: () => void) {
 
 export function TradeDock({
   marketId, title, name, photo, mark, yesAskCents = null, noAskCents = null, access, balanceMicro,
-  initialSide, openInitially, tradingOpen, position, demo = false,
+  allowanceMicro, heldYesMicro, heldNoMicro, initialSide, openInitially, tradingOpen, position, demo = false,
 }: {
   marketId: string;
   title: string;
@@ -114,7 +114,8 @@ export function TradeDock({
             <h2 id={`trade-title-${marketId}`}>{title}</h2>
             <button type="button" className="dock-close" onClick={() => setOpen(false)}>Close</button>
           </div>
-          <TradePanel marketId={marketId} yesAskCents={yes} noAskCents={no} access={access} balanceMicro={balanceMicro} side={side} onSide={selectSide} demo={demo} />
+          <TradePanel marketId={marketId} yesAskCents={yes} noAskCents={no} access={access} balanceMicro={balanceMicro} allowanceMicro={allowanceMicro}
+            heldYes={Math.floor(heldYesMicro / 1_000_000)} heldNo={Math.floor(heldNoMicro / 1_000_000)} side={side} onSide={selectSide} demo={demo} />
         </div>
         {position}
       </aside>

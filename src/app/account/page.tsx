@@ -6,7 +6,10 @@ import { currentIdentity } from "@/modules/auth/server";
 import { signOut } from "@/modules/auth/actions";
 import { readViewerOrNull } from "@/modules/account/viewer";
 import { advanceDueMarkets } from "@/modules/market/lifecycle";
-import { readFunds } from "@/modules/exchange/store";
+import { readPlayFunds, readReferrals } from "@/modules/play/store";
+import { PLAY } from "@/modules/play/config";
+import { appOrigin } from "@/modules/auth/config";
+import { ReferralCard } from "@/app/components/play/referral-card";
 import { usd } from "@/modules/exchange/format";
 import { MarketFooter, MarketHeader } from "@/app/components/market/market-header";
 import { Avatar } from "@/app/components/market/market-card";
@@ -39,7 +42,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   // Profile set-up is onboarding's first steps now (2026-10-05).
   if (!unavailable && !blocked && !account?.profile.adultConfirmedAt) redirect("/welcome");
   // Rounded down to a tenth, never showing more than is there.
-  const balances = await readFunds(getDb(),identity.id);
+  const [balances, referrals] = await Promise.all([readPlayFunds(getDb(), identity.id), readReferrals(getDb(), identity.id)]);
 
   return <div className="market-shell"><MarketHeader viewer={viewer} active="portfolio" /><main className="account">
     {unavailable ? <section className="account-empty"><h1>Your account is temporarily unavailable.</h1><p>Please contact the app owner before continuing.</p></section>
@@ -55,12 +58,15 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </div>
 
         <section className="points" aria-label="Balances">
-          <p className="points-available"><span className="muted">Available USD</span><strong>{usd(balances.available)}</strong></p>
+          <p className="points-available"><span className="muted">Available play money</span><strong>{usd(balances.available)}</strong></p>
           <dl className="points-facts">
-            <div><dt>Reserved funds</dt><dd>{usd(balances.reserved)}</dd></div>
+            <div><dt>Reserved for orders</dt><dd>{usd(balances.reserved)}</dd></div>
           </dl>
-          <p className="muted account-small">Deposits, withdrawals and trading are not available yet. Your positions, trades, saved videos and follows are in your <Link href="/portfolio">portfolio</Link>; your founder profile and startups are under <Link href="/create">Create</Link>.</p>
+          <p className="muted account-small">Play money has no cash value. See who’s leading this month on the <Link href="/leaderboard">leaderboard</Link>. Your positions, trades, saved videos and follows are in your <Link href="/portfolio">portfolio</Link>; your founder profile and startups are under <Link href="/create">Create</Link>.</p>
         </section>
+
+        <ReferralCard link={`${appOrigin()}/r/${account.profile.handle}`} invited={referrals.invited} paidThisMonth={referrals.paidThisMonth}
+          referrerDollars={PLAY.referral.referrerCents / 100} refereeDollars={PLAY.referral.refereeCents / 100} perMonth={PLAY.referral.paidPerMonth} />
 
         {account.profile.isOwner === 1 && <section className="owner-tools" aria-labelledby="owner-title">
           <h2 id="owner-title">Owner tools</h2>

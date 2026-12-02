@@ -6,8 +6,7 @@ import { currentIdentity } from "@/modules/auth/server";
 import { readViewerOrNull } from "@/modules/account/viewer";
 import { readFollowing, readSavedVideoIds } from "@/modules/social/service";
 import { readVideoCards } from "@/modules/startups/read";
-import { readExchange } from "@/modules/exchange/store";
-import { funds } from "@/modules/exchange/engine";
+import { readPlayPortfolio } from "@/modules/play/store";
 import { readCards } from "@/modules/discovery/feed";
 import { photoUrl } from "@/modules/account/photo-url";
 import {
@@ -25,9 +24,9 @@ export default async function Portfolio() {
   const identity = await currentIdentity();
   if (!identity) redirect("/sign-in");
   const db = getDb();
-  const [viewer, state, following, savedIds, rows] = await Promise.all([
+  const [viewer, play, following, savedIds, rows] = await Promise.all([
     readViewerOrNull(db, identity.id),
-    readExchange(db),
+    readPlayPortfolio(db, identity.id),
     readFollowing(db, identity.id),
     readSavedVideoIds(db, identity.id, 12),
     db
@@ -37,18 +36,8 @@ export default async function Portfolio() {
   ]);
   const p = rows[0];
   if (!p?.adultConfirmedAt) redirect("/welcome");
-  const orders = state.orders.filter(
-      (o) => o.userId === identity.id && o.status === "open",
-    ),
-    holdings = state.holdings.filter(
-      (h) => h.userId === identity.id && h.available + h.reserved > 0,
-    ),
-    fills = state.fills
-      .filter(
-        (f) => f.makerUserId === identity.id || f.takerUserId === identity.id,
-      )
-      .slice(-50)
-      .reverse();
+  // Play money (DECISIONS.md 2026-12-01).
+  const { orders, holdings, fills } = play;
   const [saved, cards] = await Promise.all([
     readVideoCards(db, savedIds, identity.id),
     readCards(db, [
@@ -65,7 +54,7 @@ export default async function Portfolio() {
             handle: p.handle,
             photo: photoUrl(p.handle, p.photoUpdatedAt),
           }}
-          funds={funds(state, identity.id)}
+          funds={play.funds}
           holdings={holdings.map((h) => ({
             outcome: h.outcome,
             available: h.available,
