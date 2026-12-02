@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MarketCard } from "@/components/v2/market-card";
+import { MarketCard } from "@/components/home/market-card";
 import { LUMENLY, PULSEWELL, VERDANT } from "@/content/showcase";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,7 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SIZES_SIDE = "(max-width: 1068px) min(84vw, 400px), 416px";
 
-export function V2Trio() {
+export function Trio() {
   const row = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

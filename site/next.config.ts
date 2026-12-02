@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   // Protective browser headers, as on the app (security review, 2026-10-21).
   poweredByHeader: false,
+  // The home page was first shown at /v2 (DECISIONS.md 2026-12-02); links to
+  // it land on the home page now.
+  async redirects() {
+    return [{ source: "/v2", destination: "/", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/:path*",

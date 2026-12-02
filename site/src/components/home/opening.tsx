@@ -5,9 +5,12 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+// A phone's address bar showing and hiding is not a resize worth
+// re-measuring for: re-measuring mid-scroll is what made the dock stutter.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /*
- * The opening of the example (DECISIONS.md 2026-12-02): black, the logo in
+ * The opening of the home page (DECISIONS.md 2026-12-02): black, the logo in
  * the middle, "all the lotuses coming together into the logo". Seven copies of
  * the real lotus (public/brand/mitra-lotus-lines.svg) start scattered and
  * faint, sweep into one place and become the solid mark (mitra-lotus.svg);
@@ -26,13 +29,13 @@ const GHOSTS = 7;
 const CENTRE_SHIFT = "-30.85%";
 const SKIP_KEYS = new Set([" ", "PageDown", "ArrowDown", "End"]);
 
-export function V2Opening() {
+export function Opening() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // The bundle has arrived: keep the held layout (page.tsx drops it if
     // this never runs, so a failed script can't leave the page black).
-    document.documentElement.classList.add("v2-js", "v2-live");
+    document.documentElement.classList.add("home-js", "home-live");
     const el = root.current;
     if (!el) return;
     const full = document.documentElement.dataset.motion === "full";
@@ -51,13 +54,22 @@ export function V2Opening() {
     const ctx = gsap.context(() => {
       const w = window.innerWidth;
       const h = window.innerHeight;
+      // Each copy starts inside the screen, never past its edge: anything
+      // beyond it let a phone pan the page sideways during the opening.
+      // (home.css already holds the lotus centred, as the copies meet on it.)
+      const box = ghosts[0]?.getBoundingClientRect();
       ghosts.forEach((ghost, i) => {
         const angle = (i / GHOSTS) * Math.PI * 2 - Math.PI / 2 + 0.35;
         const reach = 0.75 + (i % 3) * 0.14;
+        const scale = 0.55 + ((i * 37) % 10) / 10;
+        // Half the copy's turned size, and where its centre sits on screen.
+        const half = box ? (Math.max(box.width, box.height) * scale * 1.2) / 2 : 0;
+        const cx = box ? box.left + box.width / 2 : w / 2;
+        const cy = box ? box.top + box.height / 2 : h / 2;
         gsap.set(ghost, {
-          x: Math.cos(angle) * w * 0.44 * reach,
-          y: Math.sin(angle) * h * 0.38 * reach,
-          scale: 0.55 + ((i * 37) % 10) / 10,
+          x: gsap.utils.clamp(half + 8 - cx, w - half - 8 - cx, Math.cos(angle) * w * 0.44 * reach),
+          y: gsap.utils.clamp(half + 8 - cy, h - half - 8 - cy, Math.sin(angle) * h * 0.38 * reach),
+          scale,
           rotation: ((i * 53) % 60) - 30,
           opacity: 0,
         });
@@ -136,8 +148,13 @@ export function V2Opening() {
           trigger: el,
           start: "top top",
           end: () => `+=${Math.round(el.offsetHeight * 0.5)}`,
-          scrub: 0.3,
+          // Tied straight to the scroll, so the logo moves with the finger
+          // instead of easing along behind it.
+          scrub: true,
           invalidateOnRefresh: true,
+          // Its own layer only while it moves: smooth on the way, and once
+          // it lands the bar's own sharp logo takes over (land()).
+          onToggle: (self) => { lockup.style.willChange = self.isActive ? "transform" : ""; },
         },
       });
 
@@ -147,6 +164,7 @@ export function V2Opening() {
     return () => {
       ctx.revert();
       lockup.style.visibility = "";
+      lockup.style.willChange = "";
       mark.style.opacity = "";
     };
   }, []);

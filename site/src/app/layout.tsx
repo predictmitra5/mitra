@@ -6,20 +6,16 @@ import "./globals.css";
 // this site, with a fallback sized to match so text never jumps.
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
+// The page's own title, description and preview live in page.tsx.
 export const metadata: Metadata = {
-  title: "Mitra · Watch founders build. Call what happens next.",
-  description: "Discover early-stage founders through their videos, follow their startups, and see Yes/No markets on the milestones they're chasing.",
-  openGraph: {
-    title: "Mitra",
-    description: "Watch founders build. Call what happens next.",
-    type: "website",
-  },
+  title: "Mitra · A prediction market for startups",
+  description: "Mitra is a prediction market for startups.",
 };
 
-// The page runs edge to edge on phones (under a notch held sideways, or the
-// system bars where the browser allows it); globals.css pads the menu, the
-// content and the footer's small print back out with the safe-area insets.
-export const viewport: Viewport = { themeColor: "#0b0b0c", viewportFit: "cover" };
+// Black to the edges on phones (under a notch held sideways, or the system
+// bars where the browser allows it); home.css pads the bar, the content and
+// the footer back out with the safe-area insets.
+export const viewport: Viewport = { themeColor: "#000000", viewportFit: "cover" };
 
 // Runs before the first paint: whether this visitor gets the full motion. With
 // it, what will animate in starts hidden instead of flashing; without it (or

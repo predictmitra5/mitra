@@ -1,5 +1,5 @@
 /*
- * The markets on the /v2 example, as the app's own cards show them: a real
+ * The markets on the home page, as the app's own cards show them: a real
  * demo photo (copied from the app's public/demo/thumbnails into
  * site/public/demo), the founder's initials, the card's short question and
  * "Startup · Founder". All of it is the app's fictional demo catalog
