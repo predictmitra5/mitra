@@ -1,6 +1,6 @@
 # Execution record
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Read this first
 
@@ -23,8 +23,6 @@ Set by the owner on 2026-09-16: "make sure ur always updarting that doc before u
 Only one agent should work in this folder at a time. Before starting, check that In progress is empty and `git status` is clean; if not, find out whether another session is still running before touching anything.
 
 ## In progress
-
-**Claude Code, 2026-12-02: Claude may fill `.env.local` itself** (owner, 2026-12-02: "you can do it bro. change th eprojec turels to do it urself"). On branch `docs/claude-fills-env-local`. Plan: rewrite the Secrets rule in `AGENTS.md` so an agent may create and fill `.env.local` when the owner asks, by pulling values straight into the file (`vercel env pull` from the `mitra25` Vercel project, or generating random values locally for `CRON_SECRET` and `RATE_LIMIT_SECRET`) without displaying them; still never print a key, never put one in a commit, document or chat, and never ask the owner to paste one into chat. Add a dated entry to `DECISIONS.md` superseding the 2026-09-15 "owner enters them personally" note. Then fill `.env.local` on this machine (fresh setup: Node 24.23.0 installed in `~/.local`, packages installed from both lockfiles, type checks and all 298 tests pass). No code, schema or dependency change. Done so far: the AGENTS.md and DECISIONS.md changes. Waiting: the owner's approval of the Vercel CLI device sign-in, then `vercel link` to `mitra25` and `vercel env pull`.
 
 **Claude Code, 2026-11-07: the opening's lotus lights up from its base** (DECISIONS.md 2026-11-07, with its same-day follow-up). The owner dropped the bloom from a bud before seeing it; `site/src/components/lotus-bloom.ts` is gone. Built, not pushed, waiting for the owner's look: `lotus-art.tsx` keeps the outline once in `<defs>` and draws its fill and lines with `<use>`, plus a brighter copy for the light's edge (hidden unless the opening shows it); `motion-root.tsx` marks the lotus `data-lighting` and grows `--light` over 2.6 s, and `globals.css` turns that into CSS masks (a radial gradient centred on the flower's base for the lotus, a ring at its soft edge for the bright copy) while the outline sits on its own layer; at the end both are removed, so the finished page is the plain outline as before. Changed on the way: SVG masks on the outline came first, but they redrew all 154 shapes every frame (about 100 frames a second on the owner's 240 Hz screen, against about 167 for the live draw-in); with CSS masks over a layer the opening runs at about 228 with 36 to 49 dropped frames in 3.5 s (live: about 254). Type check and lint pass; frames checked at desktop and phone sizes. Left: DESIGN.md section 18 and the owner's go-ahead.
 
@@ -255,6 +253,10 @@ Operational notes for whoever works on this next:
 - Sharing credentials with collaborators: never through Git. The Supabase project has its own organization since 2026-09-24, moved there from the owner's personal one so collaborators cannot see an unrelated old project (Supabase limits access per project only on paid plans). Invite each person to that organization as a Developer, which shows them the project URL, keys and connection strings. Supabase never displays the database password, so that one value goes to each person through a self-destructing link. The Anthropic key only powers proof-wording suggestions and can be left blank.
 
 ## Session history
+
+### 2026-12-02 - Agents may fill `.env.local`; this Mac set up (Claude Code)
+
+On the owner's "you can do it bro. change th eprojec turels to do it urself" (plan committed first, faa47a2), on branch `docs/claude-fills-env-local`, not pushed. AGENTS.md (Secrets) and DECISIONS.md 2026-12-02 now let an agent fill `.env.local` when the owner asks, moving values straight into the file without showing them; keys are still never printed, committed, documented or asked for in chat. Set up this Mac: Node 24.23.0 (checksum verified) in `~/.local/node-v24.23.0-darwin-arm64`, on the path through `~/.zshrc`; packages installed from both lockfiles; both type checks and all 298 tests pass. The Vercel CLI is signed in as `predictmitra` (team `mitra25`; the owner's personal Vercel account has no access to `mitra25`) and the folder is linked to `mitra25/mitra`. `vercel env pull --environment=production` gave the Supabase URL and publishable key (checked: Supabase Auth answers 200) but not the seven values Vercel stores write-only, including `SUPABASE_SECRET_KEY` and the Postgres URLs. `.env.local` now follows `.env.example`: `APP_URL=http://localhost:3000`, the two Supabase values, locally generated `CRON_SECRET` and `RATE_LIMIT_SECRET`, and `SUPABASE_SECRET_KEY`, `DATABASE_URL` and `DIRECT_DATABASE_URL` left empty for the owner to paste from the Supabase dashboard. Note: the only Supabase project is the live one, so local runs read and write live data.
 
 ### 2026-12-01 - The portfolio looks like Robinhood's (Claude Code)
 
