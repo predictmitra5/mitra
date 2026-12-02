@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MarketCard } from "@/components/v2/market-card";
+import { MarketCard } from "@/components/home/market-card";
 import { NEXA } from "@/content/showcase";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -48,7 +48,7 @@ function stepAt(u: number, previous: number) {
   return Math.abs(u - edge) < SLACK ? (raw > previous ? raw - 1 : raw + 1) : raw;
 }
 
-export function V2Stage() {
+export function Stage() {
   const wrap = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const [still, setStill] = useState(false);
@@ -207,7 +207,7 @@ export function V2Stage() {
         </div>
       </div>
 
-      <h2 className="v2-sr">How it works</h2>
+      <h2 className="sr-only">How it works</h2>
       <ol className="m-steps-text">
         {STEPS.map((s, i) => (
           <li key={s.title}>
@@ -223,7 +223,7 @@ export function V2Stage() {
           </li>
         ))}
       </ol>
-      <p className="v2-sr" aria-live="polite">
+      <p className="sr-only" aria-live="polite">
         {step > 0 && !still ? `Step ${step} of ${STEPS.length}: ${STEPS[step - 1].title}` : ""}
       </p>
     </section>

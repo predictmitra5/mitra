@@ -13,7 +13,7 @@ import type { ShowcaseCard } from "@/content/showcase";
  *
  * The Yes and No here are pictures of buttons, not buttons: nothing on the
  * website trades. The stage card carries every state of the walkthrough at
- * once (subtitle, progress, rules, the call, the settled bar); v2.css shows
+ * once (subtitle, progress, rules, the call, the settled bar); home.css shows
  * the one the walkthrough's data-step names.
  */
 

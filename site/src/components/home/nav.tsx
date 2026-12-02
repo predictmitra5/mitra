@@ -9,7 +9,7 @@ import { app } from "@/lib/links";
  * something passes beneath.
  */
 
-export function V2Nav() {
+export function SiteNav() {
   return (
     <header className="m-nav">
       <a className="m-nav-logo" href="#top" aria-label="Mitra, back to top">

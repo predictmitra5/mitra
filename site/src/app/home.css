@@ -1,17 +1,18 @@
 /*
- * The /v2 example (DECISIONS.md 2026-12-02), reworked after the owner's look:
+ * Mitra's home page (DECISIONS.md 2026-12-02, both entries; DESIGN.md
+ * section 23):
  * Apple's way of showing a product, not Apple's look. Colours are the app's
- * own (src/app/globals.css: --card, --ink, --muted, --accent, Yes and No),
+ * own (the app's src/app/globals.css: card, ink, muted, accent, Yes and No),
  * never apple.com's. Two weights, 400 and 600. One spacing scale on 8 px
  * (4 only inside components); every line height sits on 4.
  *
  * San Francisco can't be served from this site, so the system font is named
  * first: Apple devices draw it, everything else gets Geist. Letter-spacing is
  * set per size for each (html[data-type="sf"], set before paint by page.tsx).
- * Everything sits under .v2 and leaves the home page alone.
+ * Everything sits under .home; globals.css holds only the base rules.
  */
 
-.v2 {
+.home {
   /* Colour: the app's tokens. */
   --bg: #000;
   --surface: #141619;
@@ -74,7 +75,7 @@
 /* San Francisco's spacing per size: apple.com's measured values at these
    sizes (a deliberate departure from typography.md › Tracking values, which
    is written for apps). The card title matches the app's own card. */
-html[data-type="sf"] .v2 {
+html[data-type="sf"] .home {
   --t-display: -0.015em;
   --t-title: -0.003em;
   --t-lead: 0.011em;
@@ -86,7 +87,7 @@ html[data-type="sf"] .v2 {
 }
 
 @media (max-width: 1068px) {
-  .v2 {
+  .home {
     --pad: var(--s10);
     --gap-lead: var(--s3);
     --gap-object-bare: var(--s7);
@@ -94,11 +95,11 @@ html[data-type="sf"] .v2 {
     --f-title: 2rem; --l-title: 2.25rem; --t-title: -0.02em;
     --f-lead: 1.1875rem; --l-lead: 1.75rem; --t-lead: -0.01em;
   }
-  html[data-type="sf"] .v2 { --t-display: -0.005em; --t-title: 0.004em; --t-lead: 0.012em; }
+  html[data-type="sf"] .home { --t-display: -0.005em; --t-title: 0.004em; --t-lead: 0.012em; }
 }
 
 @media (max-width: 734px) {
-  .v2 {
+  .home {
     --g: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --nav: 56px;
     --pad: var(--s9);
@@ -109,27 +110,28 @@ html[data-type="sf"] .v2 {
     --f-title: 1.75rem; --l-title: 2rem; --t-title: -0.018em;
     --f-lead: 1.0625rem; --l-lead: 1.5rem; --t-lead: -0.006em;
   }
-  html[data-type="sf"] .v2 { --t-display: 0em; --t-title: 0.007em; --t-lead: -0.022em; }
+  html[data-type="sf"] .home { --t-display: 0em; --t-title: 0.007em; --t-lead: -0.022em; }
 }
 
 @media (max-width: 359px) {
-  .v2 { --f-display: 1.875rem; --l-display: 2.25rem; }
+  .home { --f-display: 1.875rem; --l-display: 2.25rem; }
 }
 
 @media (prefers-contrast: more) {
-  .v2 { --ink-2: #c4c9d0; --hair: rgba(255, 255, 255, 0.24); --seg: rgba(243, 244, 246, 0.6); }
+  .home { --ink-2: #c4c9d0; --hair: rgba(255, 255, 255, 0.24); --seg: rgba(243, 244, 246, 0.6); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .v2 { --scrim: rgba(0, 0, 0, 0.9); }
+  .home { --scrim: rgba(0, 0, 0, 0.9); }
 }
 
-html:has(.v2), body:has(.v2) { background: #000; }
-.v2 * { box-sizing: border-box; }
-:where(.v2) :where(h1, h2, h3, p, dl, dd, ol) { margin: 0; padding: 0; }
-:where(.v2) :where(ol) { list-style: none; }
-:where(.v2) :where(a) { color: inherit; text-decoration: none; }
-.v2 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.v2-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+html:has(.home), body:has(.home) { background: #000; }
+.home * { box-sizing: border-box; }
+:where(.home) :where(h1, h2, h3, p, dl, dd, ol) { margin: 0; padding: 0; }
+:where(.home) :where(ol) { list-style: none; }
+:where(.home) :where(a) { color: inherit; text-decoration: none; }
+/* The ring follows each control's own corners, so the pills stay round. */
+.home :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Type ---------- */
 
@@ -256,9 +258,9 @@ html:has(.v2), body:has(.v2) { background: #000; }
   .m-nav-pill::before { inset: -6px 0; }
 }
 /* With full motion the opening's logo flies up into this slot and stays. */
-html[data-motion="full"].v2-js .m-nav-mark { opacity: 0; }
-html[data-motion="full"].v2-js .m-nav-pill { opacity: 0; }
-.v2 .m-nav-pill:focus-visible { opacity: 1 !important; }
+html[data-motion="full"].home-js .m-nav-mark { opacity: 0; }
+html[data-motion="full"].home-js .m-nav-pill { opacity: 0; }
+.home .m-nav-pill:focus-visible { opacity: 1 !important; }
 
 /* ---------- Opening ---------- */
 
@@ -282,7 +284,7 @@ html[data-motion="full"].v2-js .m-nav-pill { opacity: 0; }
   transform-origin: 0 0;
   pointer-events: none;
 }
-html[data-motion="full"].v2-js .m-lockup { position: fixed; }
+html[data-motion="full"].home-js .m-lockup { position: fixed; }
 .m-lockup-inner { position: relative; aspect-ratio: 517 / 134; }
 .m-word,
 .m-lotus,
@@ -310,10 +312,10 @@ html[data-motion="full"].v2-js .m-lockup { position: fixed; }
 }
 
 /* Before the opening plays, what it brings in waits unseen. */
-html[data-motion="full"].v2-js .m-lotus { opacity: 0; }
-html[data-motion="full"].v2-js .m-word { clip-path: inset(0% 38% 0% 62%); }
-html[data-motion="full"].v2-js .m-lockup-inner { transform: translateX(-30.85%); }
-html[data-motion="full"].v2-js .m-cue { transform: scaleY(0); }
+html[data-motion="full"].home-js .m-lotus { opacity: 0; }
+html[data-motion="full"].home-js .m-word { clip-path: inset(0% 38% 0% 62%); }
+html[data-motion="full"].home-js .m-lockup-inner { transform: translateX(-30.85%); }
+html[data-motion="full"].home-js .m-cue { transform: scaleY(0); }
 
 /* ---------- Sections ---------- */
 
@@ -551,27 +553,27 @@ html[data-motion="full"].v2-js .m-cue { transform: scaleY(0); }
 @media (max-width: 734px) { .m-figure { margin-top: var(--s6); } .m-steps-text { gap: var(--s6); margin-top: var(--s6); } }
 
 /* Held: script on, and it fits (stage.tsx adds .is-static when it doesn't). */
-html.v2-js .m-stagewrap:not(.is-static) { height: calc(100svh + var(--length) * 1svh); padding: 0; }
-html.v2-js .m-stagewrap:not(.is-static) .m-stage { position: sticky; top: 0; height: 100svh; }
-html.v2-js .m-stagewrap:not(.is-static) .m-stage-grid { height: 100%; padding: calc(var(--nav) + var(--breathe)) var(--g) var(--breathe); }
-html.v2-js .m-stagewrap:not(.is-static) .m-steps-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
-html.v2-js .m-stagewrap:not(.is-static) .m-step { display: block; }
-html.v2-js .m-stagewrap:not(.is-static) .m-figure { margin-top: var(--s6); }
-html.v2-js .m-stagewrap:not(.is-static) .m-bars { display: flex; margin-top: var(--s5); }
+html.home-js .m-stagewrap:not(.is-static) { height: calc(100svh + var(--length) * 1svh); padding: 0; }
+html.home-js .m-stagewrap:not(.is-static) .m-stage { position: sticky; top: 0; height: 100svh; }
+html.home-js .m-stagewrap:not(.is-static) .m-stage-grid { height: 100%; padding: calc(var(--nav) + var(--breathe)) var(--g) var(--breathe); }
+html.home-js .m-stagewrap:not(.is-static) .m-steps-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
+html.home-js .m-stagewrap:not(.is-static) .m-step { display: block; }
+html.home-js .m-stagewrap:not(.is-static) .m-figure { margin-top: var(--s6); }
+html.home-js .m-stagewrap:not(.is-static) .m-bars { display: flex; margin-top: var(--s5); }
 @media (max-width: 734px) {
-  html.v2-js .m-stagewrap:not(.is-static) .m-figure { margin-top: var(--s5); }
-  html.v2-js .m-stagewrap:not(.is-static) .m-bars { margin-top: var(--s4); }
+  html.home-js .m-stagewrap:not(.is-static) .m-figure { margin-top: var(--s5); }
+  html.home-js .m-stagewrap:not(.is-static) .m-bars { margin-top: var(--s4); }
 }
 /* With full motion the opening line hangs over the card and leaves as the
    walkthrough starts; stage.tsx moves the card up into place. */
-html[data-motion="full"].v2-js .m-stagewrap:not(.is-static) .m-h1 { position: absolute; top: 0; left: 0; right: 0; }
-html[data-motion="full"].v2-js .m-stagewrap:not(.is-static) .m-bars { opacity: 0; visibility: hidden; }
+html[data-motion="full"].home-js .m-stagewrap:not(.is-static) .m-h1 { position: absolute; top: 0; left: 0; right: 0; }
+html[data-motion="full"].home-js .m-stagewrap:not(.is-static) .m-bars { opacity: 0; visibility: hidden; }
 /* With reduced motion the line sits where the steps go and simply fades
    when the first step comes. */
-html[data-motion="reduce"].v2-js .m-stagewrap:not(.is-static) { --slot: calc(var(--l-display) * 2); }
-@media (max-width: 734px) { html[data-motion="reduce"].v2-js .m-stagewrap:not(.is-static) { --slot: calc(var(--l-display) * 3); } }
-html[data-motion="reduce"].v2-js .m-stagewrap:not(.is-static) .m-h1 { align-self: end; transition: opacity 200ms linear; }
-html[data-motion="reduce"].v2-js .m-stagewrap:not(.is-static):not([data-step="0"]) .m-h1 { opacity: 0; }
+html[data-motion="reduce"].home-js .m-stagewrap:not(.is-static) { --slot: calc(var(--l-display) * 2); }
+@media (max-width: 734px) { html[data-motion="reduce"].home-js .m-stagewrap:not(.is-static) { --slot: calc(var(--l-display) * 3); } }
+html[data-motion="reduce"].home-js .m-stagewrap:not(.is-static) .m-h1 { align-self: end; transition: opacity 200ms linear; }
+html[data-motion="reduce"].home-js .m-stagewrap:not(.is-static):not([data-step="0"]) .m-h1 { opacity: 0; }
 
 /* The step bars: one 44 × 44 target each, a short bar at its top. */
 .m-bar {
@@ -653,7 +655,7 @@ html[data-motion="reduce"].v2-js .m-stagewrap:not(.is-static):not([data-step="0"
 .mc[data-variant="stage"] .mc-text { grid-template-areas: "t" "m"; }
 .mc[data-variant="stage"] .mc-title { grid-area: t; }
 .mc[data-variant="stage"] .mc-meta { grid-area: m; transition: opacity 240ms var(--ease-exit); }
-html.v2-js .m-stagewrap:not(.is-static) .mc-meta-settled { display: block; }
+html.home-js .m-stagewrap:not(.is-static) .mc-meta-settled { display: block; }
 .m-stagewrap[data-step="4"] .mc-meta:not(.mc-meta-settled) { opacity: 0; }
 .m-stagewrap[data-step="4"] .mc-meta-settled { opacity: 1; transition: opacity 400ms var(--ease-out) 120ms; }
 .m-stagewrap[data-step="4"] .mc-settle svg { animation: mc-mark 400ms var(--ease-out) 120ms both; }
@@ -674,7 +676,7 @@ html.v2-js .m-stagewrap:not(.is-static) .mc-meta-settled { display: block; }
   .m-trio-card.is-right { transform: translateX(360px) scale(0.86); }
 }
 @media (prefers-contrast: more) { .m-trio-card.is-left, .m-trio-card.is-right { opacity: 1 !important; } }
-html[data-motion="full"].v2-js .m-trio-card { opacity: 0; }
+html[data-motion="full"].home-js .m-trio-card { opacity: 0; }
 /* Narrower than the fan can fit: a row that swipes. */
 @media (max-width: 1068.98px) {
   .m-trio-row {
@@ -682,19 +684,24 @@ html[data-motion="full"].v2-js .m-trio-card { opacity: 0; }
     display: flex;
     gap: var(--s3);
     margin-inline: calc(var(--g) * -1);
-    padding-inline: calc((100vw - var(--cw)) / 2);
     padding-block: var(--s2);
     overflow-x: auto;
+    overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: calc((100vw - var(--cw)) / 2);
     overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .m-trio-row::-webkit-scrollbar { display: none; }
+  /* The space either side of the first and last card, as spacers: Safari
+     leaves out a scroll row's end padding, which kept the last card from
+     snapping to the middle. */
+  .m-trio-row::before,
+  .m-trio-row::after { content: ""; flex: none; width: calc((100% - var(--cw)) / 2 - var(--s3)); }
   .m-trio-card,
   .m-trio-card.is-left,
   .m-trio-card.is-right,
-  html[data-motion="full"].v2-js .m-trio-card { flex: none; width: var(--cw); transform: none; opacity: 1; scroll-snap-align: center; }
+  html[data-motion="full"].home-js .m-trio-card { flex: none; width: var(--cw); transform: none; opacity: 1; scroll-snap-align: center; scroll-snap-stop: always; }
 }
 
 /* ---------- Founders ---------- */
@@ -726,6 +733,9 @@ html[data-motion="full"].v2-js .m-trio-card { opacity: 0; }
   letter-spacing: var(--t-13);
 }
 .m-footer p { text-wrap: balance; }
+/* The one link down here: the app's privacy page, as the earlier footer had. */
+.m-footer-link { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(243, 244, 246, 0.3); text-underline-offset: 3px; transition: text-decoration-color 160ms var(--ease-out); }
+@media (hover: hover) { .m-footer-link:hover { text-decoration-color: currentColor; } }
 @media (max-width: 734px) {
   .m-footer { flex-direction: column; align-items: center; text-align: center; }
   .m-footer p:first-child { max-width: 14rem; }
@@ -733,15 +743,15 @@ html[data-motion="full"].v2-js .m-trio-card { opacity: 0; }
 
 /* ---------- Arrivals ---------- */
 
-html[data-motion="full"].v2-js .v2 [data-v-reveal] { opacity: 0; transform: translateY(24px); }
-html[data-motion="full"].v2-js .v2 [data-v-reveal].is-in {
+html[data-motion="full"].home-js .home [data-v-reveal] { opacity: 0; transform: translateY(24px); }
+html[data-motion="full"].home-js .home [data-v-reveal].is-in {
   opacity: 1;
   transform: none;
   transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
 }
-html[data-motion="full"].v2-js .v2 [data-v-reveal][data-v-delay="0.08"].is-in { transition-delay: 80ms; }
-html[data-motion="full"].v2-js .v2 [data-v-reveal][data-v-delay="0.16"].is-in { transition-delay: 160ms; }
-html[data-motion="full"].v2-js .v2 [data-v-reveal][data-v-delay="0.24"].is-in { transition-delay: 240ms; }
+html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.08"].is-in { transition-delay: 80ms; }
+html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.16"].is-in { transition-delay: 160ms; }
+html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.24"].is-in { transition-delay: 240ms; }
 
 /* ---------- Forced colours: the logo and bars are drawn as backgrounds ---------- */
 
@@ -753,8 +763,8 @@ html[data-motion="full"].v2-js .v2 [data-v-reveal][data-v-delay="0.24"].is-in { 
 
 /* ---------- Reduced motion: only fades ---------- */
 
-html[data-motion="reduce"] .v2 *,
-html[data-motion="reduce"] .v2 *::before { animation: none !important; }
-html[data-motion="reduce"] .v2 :is(.m-step, .mc-caption, .mc-rules > div) { transform: none !important; }
-html[data-motion="reduce"] .v2 :is(.m-step, .mc-caption, .mc-bar, .mc-rules, .mc-rules > div, .mc-settle, .mc-dur, .mc-info, .mc-btn, .mc-check) { transition-duration: 200ms !important; transition-delay: 0ms !important; }
-html[data-motion="reduce"] .v2 .m-pill:active { transform: none; }
+html[data-motion="reduce"] .home *,
+html[data-motion="reduce"] .home *::before { animation: none !important; }
+html[data-motion="reduce"] .home :is(.m-step, .mc-caption, .mc-rules > div) { transform: none !important; }
+html[data-motion="reduce"] .home :is(.m-step, .mc-caption, .mc-bar, .mc-rules, .mc-rules > div, .mc-settle, .mc-dur, .mc-info, .mc-btn, .mc-check) { transition-duration: 200ms !important; transition-delay: 0ms !important; }
+html[data-motion="reduce"] .home .m-pill:active { transform: none; }

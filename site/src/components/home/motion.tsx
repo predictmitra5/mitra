@@ -7,15 +7,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /*
- * Page-wide motion for the example. Headings, lines and cards rise a little
+ * Page-wide motion for the home page. Headings, lines and cards rise a little
  * and fade in once as they arrive ([data-v-reveal]; the curve and timing are
- * in v2.css). A founder's video card "plays" with the scroll
+ * in home.css). A founder's video card "plays" with the scroll
  * ([data-v-play]): its photo pushes in slowly and its progress bar fills,
  * following the scroll rather than a timer. Plain browser scrolling. With
  * reduced motion everything is simply shown.
  */
 
-export function V2Motion() {
+export function Motion() {
   useEffect(() => {
     if (document.documentElement.dataset.motion !== "full") return;
 

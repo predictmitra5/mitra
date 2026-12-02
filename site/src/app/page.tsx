@@ -1,180 +1,79 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { FaqList } from "@/components/faq-list";
-import { HeroShell } from "@/components/hero";
-import { LotusArt } from "@/components/lotus-art";
-import { HowStory } from "@/components/how-story";
-import { LotusOutline } from "@/components/lotus-outline";
-import { MarketCard } from "@/components/market-card";
-import { PageMotion } from "@/components/page-motion";
-import { RulesCard } from "@/components/rules-card";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { TeamSection } from "@/components/team-section";
-import { EXAMPLES } from "@/content/examples";
-import { FAQ } from "@/content/faq";
-import { SHOW_TEAM } from "@/content/team";
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
+import { MarketCard } from "@/components/home/market-card";
+import { Motion } from "@/components/home/motion";
+import { SiteNav } from "@/components/home/nav";
+import { Opening } from "@/components/home/opening";
+import { Stage } from "@/components/home/stage";
+import { Trio } from "@/components/home/trio";
+import { PIXEL } from "@/content/showcase";
 import { app } from "@/lib/links";
+import "./home.css";
 
 /*
- * Mitra's website, one page (DECISIONS.md 2026-10-20, "Mitra's own website").
- * The words are currency-neutral, per the owner: founders, their videos, and
- * Yes/No markets on their milestones with clear rules; example markets are
- * demo data with no prices or volumes. Sections alternate black, white and
- * light grey; each after the opening is a sheet that slides over the last.
+ * Mitra's home page (DECISIONS.md 2026-12-02: "i want it to be what happens
+ * when u do mitra.market"). Black, taking Apple's way of showing a product,
+ * one line with the thing itself in the middle of the screen, as inspiration
+ * rather than as a copy ("you cant just blatantly copy apple … i literally
+ * have cards on the app that have actual images, so use that"). The thing in
+ * the middle is the app's own market card with its real photo. Its words stay
+ * currency-neutral and its examples are the app's fictional demo
+ * (2026-10-20, 2026-10-21). The look is in DESIGN.md section 23.
  */
 
+export const metadata: Metadata = {
+  title: "Mitra · A prediction market for startups",
+  description: "Mitra is a prediction market for startups. Watch founders show what they’re building, then call what happens next.",
+  openGraph: {
+    title: "Mitra",
+    description: "A prediction market for startups.",
+    type: "website",
+  },
+};
+
+// Before the first paint: script is on (so the held stage and the opening
+// can set up without a jump; if the bundle hasn't run within four seconds,
+// the page falls back to its plain layout), and whether this device draws San Francisco
+// (its letter-spacing is set per size, as Apple's guidelines give it; other
+// devices get Geist with its own spacing).
+const PREPAINT = `(function(){try{var d=document.documentElement;d.classList.add("home-js");setTimeout(function(){if(!d.classList.contains("home-live"))d.classList.remove("home-js")},4000);var p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";if(/Mac|iPhone|iPad|iPod|macOS|iOS/i.test(p))d.dataset.type="sf"}catch(e){}})()`;
+
 export default function Home() {
-  const items = [
-    { id: "how", label: "How it works" },
-    { id: "markets", label: "Markets" },
-    { id: "founders", label: "For founders" },
-    ...(SHOW_TEAM ? [{ id: "team", label: "Team" }] : []),
-    { id: "faq", label: "FAQ" },
-  ];
-
   return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <SiteHeader items={items} appUrl={app()} />
-      <main id="main">
-        <HeroShell art={<LotusArt />}>
-          <div className="hero-copy">
-            <p className="hero-kicker" data-hero-kicker><span className="pulse-dot" aria-hidden="true" />Founder videos, startup markets</p>
-            <h1 className="display" data-split="hero">
-              <span className="title-line">Watch founders build.</span>{" "}
-              <span className="title-line">Call what happens next.</span>
-            </h1>
-            <p className="lede hero-lede" data-hero-fade>
-              Mitra is where you discover early-stage founders through their videos, follow their startups, and call their next milestones in Yes/No markets.
-            </p>
-            <div className="hero-actions" data-hero-fade>
-              <a className="btn btn-primary" href={app()}>
-                Open Mitra
-                <ArrowRight aria-hidden="true" strokeWidth={2} />
-              </a>
-              <a className="btn btn-ghost" href="#how">How it works</a>
-            </div>
-          </div>
-        </HeroShell>
+    <div className="home" id="top">
+      <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
+      <SiteNav />
 
-        <section id="markets" className="section has-rails" data-surface="paper" data-chapter>
-          <div className="container" data-chapter-content>
-            <div className="section-head">
-              <div>
-                <span className="tag" data-reveal>On Mitra</span>
-                <h2 className="heading" data-split>What founders say they&rsquo;ll do next.</h2>
-              </div>
-              <div className="section-side" data-reveal>
-                <p className="body">Each market turns one milestone into a Yes/No question with a date: an FDA clearance, a place in an accelerator, a prize.</p>
-                <a className="link" href={app("/markets")}>See every market<ArrowUpRight aria-hidden="true" strokeWidth={2} /></a>
-              </div>
+      <main>
+        <Opening />
+        <Stage />
+        <Trio />
+
+        <section className="m-section m-founders" id="founders" aria-labelledby="founders-title">
+          <h2 id="founders-title" className="m-heading" data-v-reveal="">Building something?</h2>
+          <p className="m-lead m-under" data-v-reveal="" data-v-delay="0.08">Post short videos of what you&rsquo;re building.</p>
+          <div className="m-founders-card" data-v-reveal="" data-v-delay="0.16">
+            <div data-v-play="">
+              <MarketCard card={PIXEL} variant="video" glow sizes="(max-width: 734px) calc(100vw - 48px), 696px" />
             </div>
-            <ul className="cards">
-              {EXAMPLES.map((example) => <MarketCard key={example.key} example={example} href={app("/markets")} />)}
-            </ul>
-            <p className="fineprint" data-reveal>Examples from Mitra&rsquo;s demo catalog. These startups, their founders and the Open Automation Prize are fictional.</p>
           </div>
+          <a className="m-link" href={app("/create")} data-v-reveal="" data-v-delay="0.24">
+            Start a founder page<ArrowRight aria-hidden="true" strokeWidth={2} />
+          </a>
         </section>
 
-        <section id="how" className="section" data-surface="mist" data-chapter>
-          <div className="container" data-chapter-content>
-            <h2 className="statement bracketed" data-split>
-              <span className="title-line">A pitch is easy.</span>{" "}
-              <span className="title-line">A milestone is proof.</span>
-            </h2>
-            <HowStory>
-              <span className="tag" data-reveal>How it works</span>
-              <h3 className="heading-sm" data-split>From a founder&rsquo;s video to a clear call.</h3>
-              <p className="body story-body" data-reveal>Founders show what they&rsquo;re building. Every market spells out what counts as getting there, and what doesn&rsquo;t.</p>
-            </HowStory>
-          </div>
-        </section>
-
-        <section id="rules" className="section" data-surface="ink" data-chapter>
-          <div className="container" data-chapter-content>
-            <h2 className="heading" data-split>Rules first. Then the market.</h2>
-            <div className="story story-flip">
-              <div className="story-art" data-reveal>
-                <RulesCard />
-              </div>
-              <div className="story-copy story-copy-center" data-reveal>
-                <span className="tag">How markets settle</span>
-                <h3 className="heading-sm">Everyone reads the same rules.</h3>
-                <p className="body story-body">Before a market opens, Mitra writes down what counts as Yes, what counts as No, where the answer will come from and when it closes. Once it opens, the wording is locked.</p>
-                <p className="body">When it closes, Mitra checks that source and settles it. A startup&rsquo;s founders never settle, or trade, their own markets.</p>
-              </div>
-            </div>
-            <ul className="facts" data-reveal>
-              <li><strong>Locked wording</strong><span>A market&rsquo;s rules can&rsquo;t be edited once it opens.</span></li>
-              <li><strong>Named sources</strong><span>Every market says where its answer will come from.</span></li>
-              <li><strong>Labelled facts</strong><span>Claims on a startup&rsquo;s page say whether they&rsquo;re founder-reported, independently verified or disputed.</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <section id="founders" className="section has-rails" data-surface="paper" data-chapter>
-          <div className="container" data-chapter-content>
-            <div className="section-head">
-              <div>
-                <span className="tag" data-reveal>For founders</span>
-                <h2 className="heading" data-split>Your story. Your track record.</h2>
-              </div>
-              <p className="lede section-side" data-reveal>Show people what you&rsquo;re building, then let your milestones do the talking.</p>
-            </div>
-            <ol className="columns" data-reveal>
-              <li>
-                <span className="num">01</span>
-                <h3 className="title">Post your videos</h3>
-                <p className="body">Make a founder page, add your startup and post short videos. Mitra reviews each one before anyone else sees it.</p>
-              </li>
-              <li>
-                <span className="num">02</span>
-                <h3 className="title">Markets on your milestones</h3>
-                <p className="body">Suggest a milestone you&rsquo;re chasing. Mitra writes the market: the question, the rules, the source and the close date.</p>
-              </li>
-              <li>
-                <span className="num">03</span>
-                <h3 className="title">Hands off your own markets</h3>
-                <p className="body">Founders, and whoever registers a startup, can&rsquo;t trade its markets. That keeps every market fair to everyone watching.</p>
-              </li>
-            </ol>
-            <div className="founders-cta" data-reveal>
-              <a className="btn btn-primary" href={app("/create")}>
-                Start a founder page
-                <ArrowRight aria-hidden="true" strokeWidth={2} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {SHOW_TEAM && <TeamSection />}
-
-        <section id="faq" className="section faq" data-surface="ink" data-chapter>
-          <div className="container" data-chapter-content>
-            <div className="faq-grid">
-              <div className="faq-head">
-                <h2 className="heading" data-split>Good questions. Straight answers.</h2>
-                <a className="link" href={app("/faq")} data-reveal>Mitra&rsquo;s full FAQ<ArrowUpRight aria-hidden="true" strokeWidth={2} /></a>
-              </div>
-              <FaqList items={FAQ} />
-            </div>
-
-            <div className="closing" data-draw-trigger>
-              <div className="closing-art" aria-hidden="true"><LotusOutline /></div>
-              <h2 className="closing-title" data-split>Get to know Mitra.</h2>
-              <div className="closing-actions" data-reveal>
-                <a className="btn btn-primary" href={app()}>
-                  Open Mitra
-                  <ArrowRight aria-hidden="true" strokeWidth={2} />
-                </a>
-                <a className="btn btn-ghost" href="#how">How it works</a>
-              </div>
-            </div>
-          </div>
+        <section className="m-section m-close" aria-labelledby="close-title">
+          <h2 id="close-title" className="m-display" data-v-reveal="">Make your first call.</h2>
+          <a className="m-pill m-pill-large" href={app()} data-v-reveal="" data-v-delay="0.08">Open Mitra</a>
         </section>
       </main>
-      <SiteFooter showTeam={SHOW_TEAM} />
-      <PageMotion />
-    </>
+
+      <footer className="m-footer">
+        <p>The startups, founders and markets on this page are fictional.</p>
+        <p>&copy; 2026 Mitra &middot; <a className="m-footer-link" href={app("/privacy")}>Privacy</a></p>
+      </footer>
+
+      <Motion />
+    </div>
   );
 }
