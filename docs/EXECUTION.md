@@ -24,6 +24,19 @@ Only one agent should work in this folder at a time. Before starting, check that
 
 ## In progress
 
+**Claude Code, 2026-12-02: the `/v2` example reworked after the owner's look** (DECISIONS.md 2026-12-02, "the website, Apple-style, in black"; branch `site/apple-style-example`, not pushed). Here is the owner's verdict on the first example: "you cant just blatantl copy apple … i like how apple has the stuff in the middle of their screen when they show the product … copying the topbar is a bot od, we can make that … in our own design … i literally have cards on the app that have actual images, so use that … everything spacing wise has to be perfect … use the apple design tool".
+
+A design panel (three directions, three judges, one synthesis, checked against the apple-design skill's HIG pages) chose this plan:
+
+- **Centred card.** One real app market card sits in the middle of a black page. It uses a real demo photo, copied from `public/demo/thumbnails` into `site/public/demo`, with "Demo" and Yes/No and no prices (2026-10-20). The words "Mitra is a prediction market for startups." sit above it. As the page scrolls, the same card plays out four steps without moving: watch, read the question, make the call, settled.
+- **Three cards.** The card then becomes three, one each for Pulsewell, Lumenly and Verdant Grid. Each is decided by someone else, so the line under it says who decides (2026-10-21).
+- **Founder video card.** A Pixel Harbor founder video card follows, with wording from the FAQ: Mitra reviews every video.
+- **Closing.** The page ends with "Make your first call." and a footer saying the examples are fictional.
+- **Top bar.** It has no links. The opening's logo docks into it, and "Open Mitra" is a pill in the app's baby blue.
+- **Colours and type.** Colours come from the app's own tokens, not apple.com's. Type uses two weights on one closed 8px spacing scale.
+- **Removed.** The Apple-style highlights gallery, the drawn thumbnails, the icon tiles and the drawn device window.
+- **Kept.** The lotus opening.
+
 **Claude Code, 2026-11-07: the opening's lotus lights up from its base** (DECISIONS.md 2026-11-07, with its same-day follow-up). The owner dropped the bloom from a bud before seeing it; `site/src/components/lotus-bloom.ts` is gone. Built, not pushed, waiting for the owner's look: `lotus-art.tsx` keeps the outline once in `<defs>` and draws its fill and lines with `<use>`, plus a brighter copy for the light's edge (hidden unless the opening shows it); `motion-root.tsx` marks the lotus `data-lighting` and grows `--light` over 2.6 s, and `globals.css` turns that into CSS masks (a radial gradient centred on the flower's base for the lotus, a ring at its soft edge for the bright copy) while the outline sits on its own layer; at the end both are removed, so the finished page is the plain outline as before. Changed on the way: SVG masks on the outline came first, but they redrew all 154 shapes every frame (about 100 frames a second on the owner's 240 Hz screen, against about 167 for the live draw-in); with CSS masks over a layer the opening runs at about 228 with 36 to 49 dropped frames in 3.5 s (live: about 254). Type check and lint pass; frames checked at desktop and phone sizes. Left: DESIGN.md section 18 and the owner's go-ahead.
 
 The verified non-destructive exchange release is published; the backup-dependent reset and external Auth/media/launch steps remain explicitly outstanding in `docs/EXCHANGE_STATUS.md`. No other writer should infer that the entire reset/cleanup is complete.
