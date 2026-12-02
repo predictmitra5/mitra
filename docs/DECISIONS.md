@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-02 — the black, Apple-inspired design is mitra.market's home page
+
+After seeing the example live at `/v2`, the owner: "why is it on v2. i want it to be what happens when u do mitra.market". The design in DESIGN.md section 23 replaces the 2026-10-20 home page (section 18) at https://mitra.market; `/v2` sends visitors to `/`. The old page's sections (FAQ, rules, team, the light sheets) leave the website; the app keeps its own FAQ. The footer keeps a link to the app's privacy page. Everything else recorded for the website still holds: currency-neutral words, fictional examples marked as such, the system font on the website only.
+
 ## 2026-12-02 — the website, Apple-style, in black (an example first)
 
 The owner, with screenshots of apple.com's iMac and iPhone Duo pages: redesign mitra.market to be "stupidly simple", like Apple's product pages ("it doesnt have any fukcing extra words. its just smooth and simple"), but in black, with Apple's fonts. It opens on black with the Mitra logo in the middle, animated as "all the lotuses coming together into the logo"; then says what Mitra does, very simply ("mitra is a prediction market for startups"); then a walkthrough of the site, centred, easy to understand. First as an example to look at. The words stay currency-neutral (2026-10-20). Apple's San Francisco face is licensed only for Apple's own platforms, so the example names the system font (`-apple-system`): Apple devices draw San Francisco, others fall back to Geist. This applies to the website only; the app keeps Geist (AGENTS.md).
