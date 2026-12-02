@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/app/components/info-page";
-import { usd } from "@/modules/exchange/format";
+import { usd, usdShort } from "@/modules/exchange/format";
 import { PLAY } from "@/modules/play/config";
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function PrizeRules() {
     ["The Mitra market maker", "Mitra runs a market maker on every real market so there is always a price: it keeps bids on both Yes and No a cent or two apart and moves its prices as it gets filled. It is Mitra’s own account, not a person, and never appears in the standings. Your own orders can beat its prices."],
     ["Referrals", `Share your link from your account page. When someone who joins with it makes ${r.ordersToQualify} filled orders in at least ${r.marketsToQualify} markets, you get ${usd(r.referrerCents)} and they get ${usd(r.refereeCents)} in play money, up to ${r.paidPerMonth} paid referrals a month.`],
     ["The monthly prize", `When it is on, ${usd(c.prizeDollars * 100)} goes to the member with the highest play-money profit for the calendar month (New York time): account value at the end of the month minus value at the start, minus bonuses received that month. Positions are valued at the market maker’s average price over the month’s last 24 hours; settled markets at their payout.`],
-    ["When the prize is on", `The prize runs in a month only if the month before had at least ${n.format(c.unlockTraders)} active traders (${c.activeOrders}+ filled orders each) and ${usd(c.unlockVolumeCents)} in play volume. The leaderboard shows the progress.`],
+    ["When the prize is on", `The prize runs in a month only if the month before had at least ${n.format(c.unlockTraders)} active traders (${c.activeOrders}+ filled orders each) and ${usdShort(c.unlockVolumeCents)} in play volume. The leaderboard shows the progress.`],
     ["Who can win", `Members 18 or older in good standing who made at least ${c.minOrders} filled orders across ${c.minMarkets} or more markets that month. Mitra owners, and anyone barred from a market because they can influence it, can’t win. One account per person.`],
     ["Fair play", "Mitra reviews the top trader’s activity before paying. Using several accounts, trading with yourself through friends’ accounts, or arranging trades to move money between accounts disqualifies the account. Ties go to the member who traded more markets, then the older account."],
     ["Payment", "Mitra contacts the winner to confirm their identity and how to pay. If the winner can’t be reached or verified within 14 days, the next qualifying member wins. Winners are responsible for any taxes."],

@@ -253,7 +253,7 @@ export function MarketFooter({ brandMode = "app" }: { brandMode?: "app" | "neutr
         <Link href="/faq">FAQ</Link>
         <Link href="/privacy">Privacy</Link>
       </nav>
-      <p className="footer-disclaimer">Startups, founders and markets marked Demo are fictional, for demonstration. Deposits, withdrawals and trading are not available yet. Mitra is an independent platform.</p>
+      <p className="footer-disclaimer">Startups, founders and markets marked Demo are fictional, for demonstration. Trading uses play money, which has no cash value; real-money deposits and withdrawals are not available. Mitra is an independent platform.</p>
     </footer>
   );
 }

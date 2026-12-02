@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { currentIdentity } from "@/modules/auth/server";
 import { readViewerOrNull } from "@/modules/account/viewer";
-import { usd } from "@/modules/exchange/format";
+import { usd, usdShort } from "@/modules/exchange/format";
 import { PLAY } from "@/modules/play/config";
 import { liveStandings, pastMonths } from "@/modules/play/contest";
 import { monthName } from "@/modules/play/month";
@@ -51,7 +51,7 @@ export default async function Leaderboard() {
             <h2 id="unlock-title">Unlock the ${c.prizeDollars} monthly prize</h2>
             <p className="muted account-small">
               The prize switches on for the next month once a month reaches {count.format(c.unlockTraders)} active traders ({c.activeOrders}+ filled orders) and{" "}
-              {usd(c.unlockVolumeCents)} in play volume. Invite friends from your <Link href="/account">account</Link>.
+              {usdShort(c.unlockVolumeCents)} in play volume. Invite friends from your <Link href="/account">account</Link>.
             </p>
             <div className="unlock-bars">
               <div>
@@ -64,7 +64,7 @@ export default async function Leaderboard() {
               </div>
               <div>
                 <span>
-                  Play volume <strong>{usd(live.volumeCents)} / {usd(c.unlockVolumeCents)}</strong>
+                  Play volume <strong>{usdShort(live.volumeCents)} / {usdShort(c.unlockVolumeCents)}</strong>
                 </span>
                 <span className="unlock-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(volume * 100)}>
                   <span style={{ width: `${volume * 100}%` }} />
