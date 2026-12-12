@@ -132,6 +132,30 @@ html:has(.home), body:has(.home) { background: #000; }
 /* The ring follows each control's own corners, so the pills stay round. */
 .home :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* Keyboard focus is never hidden under the fixed top bar (WCAG 2.4.11):
+   whatever Tab scrolls to stops below it. */
+html:has(.home) { scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
+/* "Skip to content" (WCAG 2.4.1): unseen until a keyboard reaches it, then
+   a pill in the bar's corner, above the bar. */
+.m-skip {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: var(--g);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--s4);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateY(calc(-100% - 32px));
+}
+.m-skip:focus { transform: none; }
 
 /* ---------- Type ---------- */
 
@@ -641,7 +665,7 @@ html[data-motion="reduce"].home-js .m-stagewrap:not(.is-static):not([data-step="
 /* Before the call, Yes and No wait in neutral grey; at the call only Yes
    lights up. */
 .m-stagewrap:is([data-step="1"], [data-step="2"]) .mc-btn:not(.mc-settle),
-.m-stagewrap[data-step="3"] .mc-no { background: rgba(255, 255, 255, 0.06); color: rgba(243, 244, 246, 0.36); }
+.m-stagewrap[data-step="3"] .mc-no { background: rgba(255, 255, 255, 0.06); color: rgba(243, 244, 246, 0.5); }
 @media (prefers-contrast: more) {
   .m-stagewrap:is([data-step="1"], [data-step="2"]) .mc-btn:not(.mc-settle),
   .m-stagewrap[data-step="3"] .mc-no { color: rgba(243, 244, 246, 0.6); }
@@ -667,8 +691,10 @@ html.home-js .m-stagewrap:not(.is-static) .mc-meta-settled { display: block; }
 .m-trio-row { display: grid; place-items: center; margin-top: var(--gap-object-bare); }
 .m-trio-card { grid-area: 1 / 1; width: 440px; }
 .m-trio-card.is-centre { z-index: 1; }
-.m-trio-card.is-left { transform: translateX(-432px) scale(0.86); opacity: 0.85; }
-.m-trio-card.is-right { transform: translateX(432px) scale(0.86); opacity: 0.85; }
+/* Side cards step back by size, and only a little by fading: below 0.97
+   their No would fall under 4.5:1 (WCAG 1.4.3). */
+.m-trio-card.is-left { transform: translateX(-432px) scale(0.86); opacity: 0.97; }
+.m-trio-card.is-right { transform: translateX(432px) scale(0.86); opacity: 0.97; }
 .m-trio-row:focus-visible { outline-offset: 8px; border-radius: 24px; }
 @media (max-width: 1279.98px) {
   .m-trio-card { width: 360px; }
@@ -752,6 +778,8 @@ html[data-motion="full"].home-js .home [data-v-reveal].is-in {
 html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.08"].is-in { transition-delay: 80ms; }
 html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.16"].is-in { transition-delay: 160ms; }
 html[data-motion="full"].home-js .home [data-v-reveal][data-v-delay="0.24"].is-in { transition-delay: 240ms; }
+/* A link Tab lands on shows at once, before its arrival plays (WCAG 2.4.7). */
+html[data-motion="full"].home-js .home [data-v-reveal]:is(:focus-visible, :focus-within) { opacity: 1; transform: none; transition: none; }
 
 /* ---------- Forced colours: the logo and bars are drawn as backgrounds ---------- */
 

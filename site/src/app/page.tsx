@@ -42,9 +42,10 @@ export default function Home() {
   return (
     <div className="home" id="top">
       <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
+      <a className="m-skip" href="#content">Skip to content</a>
       <SiteNav />
 
-      <main>
+      <main id="content">
         <Opening />
         <Stage />
         <Trio />
