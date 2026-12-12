@@ -40,10 +40,19 @@ export function Trio() {
     if (document.documentElement.dataset.motion === "full") {
       mm.add({ wide: "(min-width: 1280px)", mid: "(min-width: 1069px) and (max-width: 1279.98px)" }, (c) => {
         const reach = c.conditions?.wide ? 432 : 360;
-        const trigger = { trigger: el, start: "top 85%", end: "center 60%", scrub: 0.6 };
-        gsap.fromTo(".m-trio .is-centre", { y: 48, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: trigger });
-        gsap.fromTo(".m-trio .is-left", { x: 0, scale: 0.8, opacity: 0 }, { x: -reach, scale: 0.86, opacity: 0.85, ease: "none", scrollTrigger: trigger });
-        gsap.fromTo(".m-trio .is-right", { x: 0, scale: 0.8, opacity: 0 }, { x: reach, scale: 0.86, opacity: 0.85, ease: "none", scrollTrigger: trigger });
+        // The cards finish fading in over the first 30% of the scroll, before
+        // their words come on screen, so no one reads them faint (WCAG
+        // 1.4.3); the slide carries on to the end. The side cards stop at
+        // 0.97, the faintest their No stays at 4.5:1 (home.css).
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: el, start: "top 85%", end: "center 60%", scrub: 0.6 },
+        });
+        tl.fromTo(".m-trio .is-centre", { y: 48 }, { y: 0, duration: 1 }, 0)
+          .fromTo(".m-trio .is-left", { x: 0, scale: 0.8 }, { x: -reach, scale: 0.86, duration: 1 }, 0)
+          .fromTo(".m-trio .is-right", { x: 0, scale: 0.8 }, { x: reach, scale: 0.86, duration: 1 }, 0)
+          .fromTo(".m-trio .is-centre", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+          .fromTo(".m-trio :is(.is-left, .is-right)", { opacity: 0 }, { opacity: 0.97, duration: 0.3 }, 0);
       });
     }
     return () => {

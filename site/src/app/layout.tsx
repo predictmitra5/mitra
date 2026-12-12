@@ -6,9 +6,10 @@ import "./globals.css";
 // this site, with a fallback sized to match so text never jumps.
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
-// The page's own title, description and preview live in page.tsx.
+// The page's own title, description and preview live in page.tsx. No title
+// here: each page names itself, so the 404 (not-found.tsx) can say what it is
+// rather than repeat the home page's title (WCAG 2.4.2).
 export const metadata: Metadata = {
-  title: "Mitra · A prediction market for startups",
   description: "Mitra is a prediction market for startups.",
 };
 
