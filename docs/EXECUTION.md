@@ -1,6 +1,6 @@
 # Execution record
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## Read this first
 
@@ -38,7 +38,7 @@ Things the owner has asked for and consciously postponed. Each needs its own dec
 
 ## Current state
 
-- **mitra.market meets WCAG 2.2 AA, on branch `site/accessibility` (from `origin/main`), not yet merged or pushed (2026-12-11).** `site/` only; DESIGN.md section 23, Accessibility. A skip link, focus kept clear of the fixed bar, focused links shown at once, the grey pre-call Yes/No at 50% white (was 36%) and the trio's side cards at 0.97 opacity (was 0.85) so every resting text passes 4.5:1, the trio's fade finishing before its words come on screen, and a 404 with its own title, main landmark and link home. axe-core 4.14 (WCAG 2.0–2.2 A/AA plus best practice) finds nothing on either page at 1440 × 900, 1200 × 800, 375 × 812, 320 × 640 and 720 × 450 (200% zoom), with full and reduced motion, except one false positive described in Session history. The app (`src/app`) has not been audited.
+- **Live since 2026-12-12: mitra.market meets WCAG 2.2 AA (pull request #5, merged as 1a3288f on the owner's "do it urself").** `site/` only; DESIGN.md section 23, Accessibility. A skip link, focus kept clear of the fixed bar, focused links shown at once, the grey pre-call Yes/No at 50% white (was 36%) and the trio's side cards at 0.97 opacity (was 0.85) so every resting text passes 4.5:1, the trio's fade finishing before its words come on screen, and a 404 with its own title, main landmark and link home. axe-core 4.14 (WCAG 2.0–2.2 A/AA plus best practice) finds nothing on either page at 1440 × 900, 1200 × 800, 375 × 812, 320 × 640 and 720 × 450 (200% zoom), with full and reduced motion, except one false positive described in Session history. The app (`src/app`) has not been audited.
 - **The website's home page is the black, Apple-inspired design, live at https://mitra.market since 2026-12-02 (DECISIONS.md 2026-12-02, both entries; DESIGN.md section 23).** It replaced the 2026-10-20 page (section 18); `/v2`, where it was first shown, redirects to `/`. Black, the lotus opening docking into Mitra's own top bar, then one real app market card centred on screen that plays out four steps as the page scrolls, three cards each naming who decides it, a founder video card and "Make your first call.".
 - **The portfolio looks like Robinhood's portfolio overview, live since 2026-12-01 (pushed as 4c0059a; DECISIONS.md 2026-12-01; DESIGN.md section 22).** `/portfolio`: the account's value (cash, reserved and positions at the market maker's price) and its change, a value chart with 1W, 1M, 3M, YTD, 1Y and ALL rebuilt from the account's own rows (`src/modules/play/portfolio.ts`, `src/app/portfolio/value-chart.tsx`), rows for cash, reserved, positions, open orders and recent trades, and a side panel with this month's standing and the invite link. Publishing the first real markets is deferred (see Deferred).
 
@@ -253,6 +253,10 @@ Operational notes for whoever works on this next:
 - Sharing credentials with collaborators: never through Git. The Supabase project has its own organization since 2026-09-24, moved there from the owner's personal one so collaborators cannot see an unrelated old project (Supabase limits access per project only on paid plans). Invite each person to that organization as a Developer, which shows them the project URL, keys and connection strings. Supabase never displays the database password, so that one value goes to each person through a self-destructing link. The Anthropic key only powers proof-wording suggestions and can be left blank.
 
 ## Session history
+
+### 2026-12-12 - The accessibility pass is live (Claude Code)
+
+Pull request #5 (`site/accessibility`) merged into `main` as 1a3288f on the owner's "do it urself", with its three checks passing. About 40 s later https://mitra.market served the skip link, and an unknown address answered 404 with the title "Page not found · Mitra".
 
 ### 2026-12-11 - mitra.market made to meet WCAG 2.2 AA (Claude Code)
 
