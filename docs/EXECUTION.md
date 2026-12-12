@@ -24,6 +24,8 @@ Only one agent should work in this folder at a time. Before starting, check that
 
 ## In progress
 
+**2026-12-11 - Make mitra.market meet WCAG 2.2 AA (Claude Code, branch `site/accessibility` from `origin/main`).** The owner asked to "make Mitra's website ADA compliant", read as WCAG 2.2 level AA. Scope first: `site/` (the live home page, DESIGN.md section 23); the app under `src/app` only after asking the owner. Worked in its own worktree from `origin/main`, because that is what mitra.market serves; the `site-redesign` branch and its uncommitted scene work are left untouched. Plan: (1) audit the home page with axe-core against `npm --prefix site run dev`, plus a manual pass (keyboard and visible focus, skip link and landmarks, heading order, alt text, colour contrast, reduced motion, accessible names, `lang`, 200% zoom and 320 px reflow, the opening's logo animation kept from assistive technology as decoration); (2) fix what fails in `site/` only, with no change to the look beyond what compliance needs, and where a colour must change take the nearest passing value and list it for the owner; (3) check again with the same tools, plus the site's type check, lint and build. Relies on DECISIONS.md 2026-10-20 ("Mitra's own website") and 2026-12-02 (the black home page), DESIGN.md section 23, and AGENTS.md (Geist at 400/500/600; motion kept, with a reduced-motion path). No product behaviour changes.
+
 The verified non-destructive exchange release is published; the backup-dependent reset and external Auth/media/launch steps remain explicitly outstanding in `docs/EXCHANGE_STATUS.md`. No other writer should infer that the entire reset/cleanup is complete.
 
 ## Deferred, to come back to
